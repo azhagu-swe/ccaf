@@ -22,12 +22,6 @@
   const SUN_SVG = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>';
   const MOON_SVG = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
 
-  function getSystemTheme() {
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-
   function getSavedTheme() {
     try {
       const stored = localStorage.getItem(THEME_KEY);
@@ -58,12 +52,12 @@
   }
 
   function initTheme() {
-    applyTheme(getSavedTheme() || getSystemTheme());
+    applyTheme(getSavedTheme() || "dark");
 
     const btn = document.getElementById("themeToggleBtn");
     if (btn) {
       btn.addEventListener("click", function () {
-        const current = document.documentElement.getAttribute("data-theme") || "light";
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
         const next = current === "dark" ? "light" : "dark";
         try {
           localStorage.setItem(THEME_KEY, next);
@@ -73,18 +67,16 @@
         applyTheme(next);
       });
     }
-
-    if (window.matchMedia) {
-      const mq = window.matchMedia("(prefers-color-scheme: dark)");
-      const onChange = function (e) {
-        if (!getSavedTheme()) {
-          applyTheme(e.matches ? "dark" : "light");
-        }
-      };
-      if (mq.addEventListener) mq.addEventListener("change", onChange);
-      else if (mq.addListener) mq.addListener(onChange);
-    }
   }
+
+  const UI_ICON = {
+    ok: '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+    bad: '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+    warn: '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
+    help: '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+    target: '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+    retry: '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
+  };
 
   /* --------------------------------------------------------------------------
      2. SHARED HELPERS & MODAL
@@ -290,7 +282,7 @@
       bar.className = "module-links-bar no-print";
       bar.innerHTML = cfg.labs.map(function (lab) {
         return `<button type="button" class="module-link-pill" data-jump-lab="${lab.id}">▶ Watch ${escapeHtml(lab.label)}</button>`;
-      }).join("") + `<button type="button" class="module-link-pill" data-drill-domain="${cfg.domain}">🎯 Drill Domain ${cfg.domain} Questions →</button>`;
+      }).join("") + `<button type="button" class="module-link-pill" data-drill-domain="${cfg.domain}">${UI_ICON.target} Drill Domain ${cfg.domain} Questions →</button>`;
 
       firstHeader.insertAdjacentElement("afterend", bar);
     });
@@ -382,13 +374,13 @@
     if (mode === "trap") {
       trapPanel.classList.remove("hidden");
       fixPanel.classList.add("hidden");
-      trapBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition";
-      fixBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition";
+      trapBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition inline-flex items-center justify-center gap-2";
+      fixBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition inline-flex items-center justify-center gap-2";
     } else {
       fixPanel.classList.remove("hidden");
       trapPanel.classList.add("hidden");
-      fixBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-forest-100 text-forest-800 border-b-2 border-forest-700 transition";
-      trapBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition";
+      fixBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-forest-100 text-forest-800 border-b-2 border-forest-700 transition inline-flex items-center justify-center gap-2";
+      trapBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition inline-flex items-center justify-center gap-2";
     }
   }
 
@@ -802,7 +794,7 @@
       confLabel.className = "text-forest-800 font-extrabold";
       tokLabel.textContent = "~650 tokens";
       msg.className = "lab-callout is-ok";
-      msg.innerHTML = "✅ With 4 cohesive tools, Claude picks <code>lookup_order</code> cleanly on Turn 1 with low token overhead.";
+      msg.innerHTML = `${UI_ICON.ok} With 4 cohesive tools, Claude picks <code>lookup_order</code> cleanly on Turn 1 with low token overhead.`;
     } else {
       bar.style.width = "54%";
       bar.className = "lab-progress-bar is-bad";
@@ -810,7 +802,7 @@
       confLabel.className = "text-coral-700 font-extrabold";
       tokLabel.textContent = "~3,800 tokens / turn";
       msg.className = "lab-callout is-bad";
-      msg.innerHTML = "❌ With 18 overlapping micro-tools (<code>get_order_date</code>, <code>get_ship_status</code>, <code>check_tracking</code>...), Claude confuses parameters and wastes 6x tokens.";
+      msg.innerHTML = `${UI_ICON.bad} With 18 overlapping micro-tools (<code>get_order_date</code>, <code>get_ship_status</code>, <code>check_tracking</code>...), Claude confuses parameters and wastes 6x tokens.`;
     }
   }
 
@@ -926,17 +918,17 @@
     if (!box) return;
     if (type === "angry") {
       box.innerHTML = `
-        <div class="font-extrabold text-forest-800">✓ Decision: Resolve Autonomously (Do NOT Escalate on Tone Alone)</div>
+        <div class="font-extrabold text-forest-800 inline-flex items-center gap-1.5">${UI_ICON.ok} Decision: Resolve Autonomously (Do NOT Escalate on Tone Alone)</div>
         <p class="text-slate-700 mt-1">Customer sentiment/anger is an unreliable escalation proxy. Acknowledge frustration politely, call <code>lookup_order</code>, and give the tracking link.</p>
       `;
     } else if (type === "human") {
       box.innerHTML = `
-        <div class="font-extrabold text-amberflag-700">🚨 Decision: Escalate Immediately + Structured Handoff</div>
+        <div class="font-extrabold text-amberflag-700 inline-flex items-center gap-1.5">${UI_ICON.warn} Decision: Escalate Immediately + Structured Handoff</div>
         <p class="text-slate-700 mt-1">Explicit human requests must be honored immediately. Call <code>escalate_to_human</code> with Customer ID, root cause, and next action (human agents lack the chat transcript).</p>
       `;
     } else {
       box.innerHTML = `
-        <div class="font-extrabold text-forest-800">❓ Decision: Ask Clarifying Question (Never Guess)</div>
+        <div class="font-extrabold text-forest-800 inline-flex items-center gap-1.5">${UI_ICON.help} Decision: Ask Clarifying Question (Never Guess)</div>
         <p class="text-slate-700 mt-1">When <code>get_customer</code> returns 3 matches for "Alex Rivera", ask for their email or order ID before sharing any account info.</p>
       `;
     }
@@ -1569,7 +1561,7 @@
         <p class="section-sub">Drill a single CCAR-F domain or replay questions you missed across Learning and Exam runs.</p>
         <div class="drill-grid">
           <button type="button" class="drill-chip ${missedList.length > 0 ? "is-missed" : ""}" id="missedDrillBtn" ${missedList.length === 0 ? "disabled" : ""}>
-            <span class="drill-chip-title">🔁 Retry Missed Questions</span>
+            <span class="drill-chip-title inline-flex items-center gap-1.5">${UI_ICON.retry} Retry Missed Questions</span>
             <span class="drill-chip-meta">${missedList.length > 0 ? missedList.length + " missed question(s) queued" : "No missed questions yet — check answers first!"}</span>
           </button>
           ${domainDrillsHtml}

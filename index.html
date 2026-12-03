@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#14451a" />
+  <meta name="theme-color" content="#0F172A" />
   <meta name="description" content="Claude Certified Architect – Foundations (CCAR-F v1.1) interactive study guide, visual architecture labs, and 360-question (6-set) practice & exam simulator." />
   <meta property="og:title" content="CCAR-F v1.1 Interactive Study Suite" />
   <meta property="og:description" content="Master Claude Agent SDK, MCP tool design, Claude Code workflows, JSON structured outputs, and context engineering." />
@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
   <script defer src="./questions-data.js"></script>
   <script defer src="./script.js"></script>
@@ -635,22 +635,22 @@
       <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
         <div class="flex border-b border-emerald-200 bg-white no-print">
           <button type="button" data-trap-mod="m1" data-trap-mode="trap" id="m1-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
-            ❌ Bad Architecture (Exam Trap)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Bad Architecture (Exam Trap)
           </button>
           <button type="button" data-trap-mod="m1" data-trap-mode="fix" id="m1-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
-            ✅ Passing Architecture (Winning Fix)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Passing Architecture (Winning Fix)
           </button>
         </div>
 
         <div id="m1-trap-panel" class="trap-panel p-5 space-y-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Prompt-Only Refund Rules & Text-Matching Loop Exit</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Trap: Prompt-Only Refund Rules & Text-Matching Loop Exit</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>What goes wrong:</strong> A developer writes <em>"NEVER issue refunds above $500 and say DONE when finished"</em> in the system prompt, then stops the loop whenever <code>"DONE"</code> appears in Claude's text. In production, a persuasive user tricks Claude into approving a $750 refund, or Claude writes <em>"I am NOT DONE yet"</em> and terminates the loop early!
           </p>
         </div>
 
         <div id="m1-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: PreToolUse Hook Enforcement + stop_reason Loop Control</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Fix: PreToolUse Hook Enforcement + stop_reason Loop Control</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>Why it passes:</strong> Inspect <code>response.stop_reason === "end_turn"</code> to exit the loop reliably, and attach a deterministic <code>PreToolUse</code> hook that inspects <code>process_refund</code> arguments in code—blocking any amount &gt; $500 with 100% certainty and routing to <code>escalate_to_human</code>.
           </p>
@@ -855,22 +855,22 @@
       <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
         <div class="flex border-b border-emerald-200 bg-white no-print">
           <button type="button" data-trap-mod="m2" data-trap-mode="trap" id="m2-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
-            ❌ Bad Architecture (Exam Trap)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Bad Architecture (Exam Trap)
           </button>
           <button type="button" data-trap-mod="m2" data-trap-mode="fix" id="m2-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
-            ✅ Passing Architecture (Winning Fix)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Passing Architecture (Winning Fix)
           </button>
         </div>
 
         <div id="m2-trap-panel" class="trap-panel p-5 space-y-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Exposing 20 Granular Tools & Returning Generic "Error 500" Strings</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Trap: Exposing 20 Granular Tools & Returning Generic "Error 500" Strings</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>What goes wrong:</strong> A team gives one agent 20 micro-tools (<code>get_user_name</code>, <code>get_user_zip</code>, etc.) and returns plain <code>"Error"</code> when an ID is malformed. Claude wastes thousands of input tokens reading overlapping schemas, picks the wrong tool, and retries the exact same invalid ID 5 times in a row.
           </p>
         </div>
 
         <div id="m2-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: 4–5 Cohesive Tools + Structured Error Categories</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Fix: 4–5 Cohesive Tools + Structured Error Categories</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>Why it passes:</strong> Group cohesive fields into 4–5 distinct tools with clear descriptions, and return <code>isError: true</code> with <code>errorCategory: "validation"</code> and <code>isRetryable: false</code> so Claude immediately asks the user for valid input instead of retrying blindly.
           </p>
@@ -1083,22 +1083,22 @@ claude -p <span class="tok-str">"Review git diff origin/main for confirmed secur
       <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
         <div class="flex border-b border-emerald-200 bg-white no-print">
           <button type="button" data-trap-mod="m3" data-trap-mode="trap" id="m3-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
-            ❌ Bad Architecture (Exam Trap)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Bad Architecture (Exam Trap)
           </button>
           <button type="button" data-trap-mod="m3" data-trap-mode="fix" id="m3-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
-            ✅ Passing Architecture (Winning Fix)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Passing Architecture (Winning Fix)
           </button>
         </div>
 
         <div id="m3-trap-panel" class="trap-panel p-5 space-y-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Putting Team Standards in ~/.claude/CLAUDE.md & Bloating Root CLAUDE.md</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Trap: Putting Team Standards in ~/.claude/CLAUDE.md & Bloating Root CLAUDE.md</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>What goes wrong:</strong> A tech lead puts team testing rules in their personal <code>~/.claude/CLAUDE.md</code> (so new hires and CI runners never see them), or pastes 800 lines of frontend, SQL, and Python rules into root <code>CLAUDE.md</code>—wasting tokens on every single turn regardless of which file is edited.
           </p>
         </div>
 
         <div id="m3-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: Repo Root CLAUDE.md + Conditional .claude/rules/ with paths: Globs</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Fix: Repo Root CLAUDE.md + Conditional .claude/rules/ with paths: Globs</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>Why it passes:</strong> Keep global repo commands in root <code>CLAUDE.md</code> (committed to Git) and move language/file-specific rules into <code>.claude/rules/</code> with YAML <code>paths:</code> globs so they load only when relevant files are touched.
           </p>
@@ -1300,22 +1300,22 @@ claude -p <span class="tok-str">"Review git diff origin/main for confirmed secur
       <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
         <div class="flex border-b border-emerald-200 bg-white no-print">
           <button type="button" data-trap-mod="m4" data-trap-mode="trap" id="m4-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
-            ❌ Bad Architecture (Exam Trap)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Bad Architecture (Exam Trap)
           </button>
           <button type="button" data-trap-mod="m4" data-trap-mode="fix" id="m4-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
-            ✅ Passing Architecture (Winning Fix)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Passing Architecture (Winning Fix)
           </button>
         </div>
 
         <div id="m4-trap-panel" class="trap-panel p-5 space-y-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Blind Retry Loops & Non-Nullable Required Fields</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Trap: Blind Retry Loops & Non-Nullable Required Fields</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>What goes wrong:</strong> When JSON extraction fails a tax-total check, the pipeline resends the exact same prompt with zero error explanation—or keeps retrying 5 times when the PDF simply omitted the tax line. Claude repeats the exact same hallucination every time.
           </p>
         </div>
 
         <div id="m4-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: Error-Guided Validation Retry + Nullable Schema Fields</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Fix: Error-Guided Validation Retry + Nullable Schema Fields</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>Why it passes:</strong> Make optional fields nullable (<code>["number", "null"]</code>) and pass the <strong>original document + failed JSON + exact validation error message</strong> back to Claude on retry so it pinpoints and fixes the specific discrepancy.
           </p>
@@ -1525,22 +1525,22 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
       <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
         <div class="flex border-b border-emerald-200 bg-white no-print">
           <button type="button" data-trap-mod="m5" data-trap-mode="trap" id="m5-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
-            ❌ Bad Architecture (Exam Trap)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Bad Architecture (Exam Trap)
           </button>
           <button type="button" data-trap-mod="m5" data-trap-mode="fix" id="m5-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
-            ✅ Passing Architecture (Winning Fix)
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Passing Architecture (Winning Fix)
           </button>
         </div>
 
         <div id="m5-trap-panel" class="trap-panel p-5 space-y-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Silent Empty Arrays & Guessing Between Multiple Customer Matches</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Trap: Silent Empty Arrays & Guessing Between Multiple Customer Matches</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>What goes wrong:</strong> When a subagent's search API times out, it returns <code>[]</code> so the Coordinator thinks zero results exist—producing a confident report with silent blind spots. Meanwhile, when two customers share a name, the agent guesses the first database row and leaks private order info.
           </p>
         </div>
 
         <div id="m5-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: Structured Error Propagation & Clarifying Questions on Ambiguity</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800 inline-flex items-center gap-1.5"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Fix: Structured Error Propagation & Clarifying Questions on Ambiguity</div>
           <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>Why it passes:</strong> Subagents return structured error objects (failure type, query, partial data) so the Coordinator retries or discloses gaps transparently, and ambiguous customer lookups trigger a polite clarifying question before revealing any account data.
           </p>
@@ -1579,7 +1579,7 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
           <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Learn by Watching &amp; Testing</span>
           <h1 class="text-xl sm:text-2xl font-extrabold text-forest-900">6 Interactive Architecture Animations (All 5 Exam Domains)</h1>
           <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
-            Pick any lab below. Switch between <strong>❌ Exam Trap</strong> and <strong>✅ Winning Architecture</strong>, then click <strong>Auto-Play</strong> or <strong>Next Step</strong> to watch data packets move and see why production rules work.
+            Pick any lab below. Switch between <strong>Exam Trap</strong> and <strong>Winning Architecture</strong>, then click <strong>Auto-Play</strong> or <strong>Next Step</strong> to watch data packets move and see why production rules work.
           </p>
         </div>
         <div class="labs-banner-controls">
@@ -1648,14 +1648,14 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
       <!-- Scenario Mode Selector -->
       <div class="flex flex-wrap items-center gap-2.5 bg-forest-50 p-3.5 rounded-2xl border border-emerald-200">
         <span class="text-xs font-extrabold text-forest-900 uppercase">Choose Test Case:</span>
-        <button type="button" data-l1-scenario="valid" id="l1-scen-valid" class="px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-bold transition">
-          ✅ Valid $120 Refund (Verified ID)
+        <button type="button" data-l1-scenario="valid" id="l1-scen-valid" class="px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-bold transition inline-flex items-center gap-1.5">
+          <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Valid $120 Refund (Verified ID)
         </button>
-        <button type="button" data-l1-scenario="unverified" id="l1-scen-unverified" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition">
-          ❌ Trap: Refund Before ID Check
+        <button type="button" data-l1-scenario="unverified" id="l1-scen-unverified" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition inline-flex items-center gap-1.5">
+          <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Trap: Refund Before ID Check
         </button>
-        <button type="button" data-l1-scenario="over500" id="l1-scen-over500" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition">
-          🚨 Trap: $650 Refund (Over $500 Cap)
+        <button type="button" data-l1-scenario="over500" id="l1-scen-over500" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition inline-flex items-center gap-1.5">
+          <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg> Trap: $650 Refund (Over $500 Cap)
         </button>
       </div>
 
@@ -1758,11 +1758,11 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
       <!-- Trap vs Fix Mode Switch -->
       <div class="flex flex-wrap items-center gap-2.5 bg-forest-50 p-3.5 rounded-2xl border border-emerald-200">
         <span class="text-xs font-extrabold text-forest-900 uppercase">Architecture Mode:</span>
-        <button type="button" data-l2-mode="fix" id="l2-mode-fix" class="px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-bold transition">
-          ✅ Winning Fix: Parallel Task Calls + Explicit Findings Passed
+        <button type="button" data-l2-mode="fix" id="l2-mode-fix" class="px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-bold transition inline-flex items-center gap-1.5">
+          <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Winning Fix: Parallel Task Calls + Explicit Findings Passed
         </button>
-        <button type="button" data-l2-mode="trap" id="l2-mode-trap" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition">
-          ❌ Trap: Sequential Calls + Assumed Shared Memory
+        <button type="button" data-l2-mode="trap" id="l2-mode-trap" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition inline-flex items-center gap-1.5">
+          <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Trap: Sequential Calls + Assumed Shared Memory
         </button>
       </div>
 
@@ -1850,11 +1850,11 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
           <p class="text-xs text-slate-600">Test what happens when Claude chooses a tool to check shipping status:</p>
 
           <div class="flex gap-2.5">
-            <button type="button" data-l3-tools="4" class="flex-1 py-2.5 px-3 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-extrabold transition">
-              ✅ Give 4 Sharp Tools
+            <button type="button" data-l3-tools="4" class="flex-1 py-2.5 px-3 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5">
+              <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Give 4 Sharp Tools
             </button>
-            <button type="button" data-l3-tools="18" class="flex-1 py-2.5 px-3 rounded-xl bg-coral-100 hover:bg-red-200 text-coral-700 border border-red-300 text-xs font-extrabold transition">
-              ❌ Give 18 Overlapping Tools
+            <button type="button" data-l3-tools="18" class="flex-1 py-2.5 px-3 rounded-xl bg-coral-100 hover:bg-red-200 text-coral-700 border border-red-300 text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5">
+              <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Give 18 Overlapping Tools
             </button>
           </div>
 
@@ -1980,11 +1980,11 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
         </div>
 
         <div class="flex gap-2">
-          <button type="button" data-l5-mode="trap" class="px-4 py-2 rounded-xl bg-coral-100 hover:bg-red-200 text-coral-700 border border-red-300 text-xs font-extrabold transition">
-            ❌ Run Trap (Non-Nullable + Blind Retry)
+          <button type="button" data-l5-mode="trap" class="px-4 py-2 rounded-xl bg-coral-100 hover:bg-red-200 text-coral-700 border border-red-300 text-xs font-extrabold transition inline-flex items-center gap-1.5">
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Run Trap (Non-Nullable + Blind Retry)
           </button>
-          <button type="button" data-l5-mode="fix" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-extrabold transition">
-            ✅ Run Fix (Nullable + Error-Guided Retry)
+          <button type="button" data-l5-mode="fix" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-extrabold transition inline-flex items-center gap-1.5">
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Run Fix (Nullable + Error-Guided Retry)
           </button>
         </div>
       </div>
@@ -2036,11 +2036,11 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
         <div class="p-5 rounded-2xl bg-forest-50/70 border border-emerald-200 space-y-4">
           <h3 class="font-extrabold text-base text-forest-900">A. Context Attention Heatmap</h3>
           <div class="flex gap-2">
-            <button type="button" data-l6-ctx="bloated" class="flex-1 py-2 px-3 rounded-xl bg-coral-100 text-coral-700 border border-red-300 text-xs font-extrabold transition">
-              ❌ 30 Turns + 40-Field JSON Blob
+            <button type="button" data-l6-ctx="bloated" class="flex-1 py-2 px-3 rounded-xl bg-coral-100 text-coral-700 border border-red-300 text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5">
+              <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> 30 Turns + 40-Field JSON Blob
             </button>
-            <button type="button" data-l6-ctx="pinned" class="flex-1 py-2 px-3 rounded-xl bg-forest-800 text-white text-xs font-extrabold transition">
-              ✅ Trim Fields + Pin "Case Facts"
+            <button type="button" data-l6-ctx="pinned" class="flex-1 py-2 px-3 rounded-xl bg-forest-800 text-white text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5">
+              <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Trim Fields + Pin "Case Facts"
             </button>
           </div>
 
