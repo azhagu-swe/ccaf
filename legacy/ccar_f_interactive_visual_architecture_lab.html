@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCAR-F Interactive Visual Architecture Lab | Document 3</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mintbg: '#F4F8F5',
+            forest: {
+              950: '#0D2E10',
+              900: '#144518',
+              800: '#1B5E20',
+              700: '#2E7D32',
+              600: '#388E3C',
+              500: '#43A047',
+              100: '#E8F5E9',
+              50: '#F1F8F2',
+            },
+            coral: {
+              700: '#C62828',
+              100: '#FFEBEE',
+            },
+            amberflag: {
+              700: '#EF6C00',
+              100: '#FFF3E0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F8F5;
+      color: #1E293B;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #E8F5E9;
+      color: #1B5E20;
+      padding: 0.12rem 0.4rem;
+      border-radius: 0.375rem;
+      font-size: 0.86em;
+      font-weight: 600;
+      border: 1px solid #C8E6C9;
+    }
+
+    /* Animated Node Highlighting */
+    .arch-node {
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .arch-node.active-green {
+      border-color: #2E7D32 !important;
+      background-color: #E8F5E9 !important;
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 24px rgba(46, 125, 50, 0.22);
+    }
+    .arch-node.active-amber {
+      border-color: #EF6C00 !important;
+      background-color: #FFF3E0 !important;
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 24px rgba(239, 108, 0, 0.22);
+    }
+    .arch-node.active-red {
+      border-color: #C62828 !important;
+      background-color: #FFEBEE !important;
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 24px rgba(198, 40, 40, 0.22);
+    }
+
+    /* Flowing Dashed SVG Connector */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    .flow-line-active {
+      stroke: #2E7D32;
+      stroke-width: 3;
+      stroke-dasharray: 8 4;
+      animation: dashFlow 0.7s linear infinite;
+    }
+    .flow-line-blocked {
+      stroke: #C62828;
+      stroke-width: 3;
+      stroke-dasharray: 6 6;
+    }
+
+    /* Pulse Badge */
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.88; }
+    }
+    .pulse-badge {
+      animation: softPulse 1.5s infinite ease-in-out;
+    }
+
+    /* Tab Button Active State */
+    .lab-tab.active {
+      background-color: #1B5E20;
+      color: #FFFFFF;
+      border-color: #1B5E20;
+      box-shadow: 0 4px 12px rgba(27, 94, 32, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-forest-100 selection:text-forest-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP STICKY HEADER                                                     -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-forest-800 text-white shadow-md border-b border-forest-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+          <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight">CCAR-F Interactive Visual Lab</span>
+            <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-950/60 text-emerald-200 border border-emerald-400/30">
+              Document 3 · Visual Simulator
+            </span>
+          </div>
+          <p class="text-xs text-emerald-100/90">Watch Claude Agent SDK, Hooks, MCP & Context Patterns Run Live</p>
+        </div>
+      </div>
+
+      <!-- Playback Speed Control -->
+      <div class="flex items-center gap-2 bg-forest-900/80 px-3 py-1.5 rounded-xl border border-emerald-700/60">
+        <span class="text-xs font-bold text-emerald-200">Speed:</span>
+        <button id="speedSlowBtn" onclick="setAnimSpeed(1800)" class="px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-100 hover:bg-forest-700 transition">
+          Slow (Study)
+        </button>
+        <button id="speedNormalBtn" onclick="setAnimSpeed(1100)" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-forest-500 text-white transition">
+          Normal
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Intro Banner -->
+    <div class="bg-white rounded-3xl border border-emerald-200 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Learn by Watching & Testing</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-forest-900">6 Interactive Architecture Animations (All 5 Exam Domains)</h1>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
+          Pick any lab below. Switch between <strong>❌ Exam Trap</strong> and <strong>✅ Winning Architecture</strong>, then click <strong>Auto-Play</strong> or <strong>Next Step</strong> to watch data packets move and see why production rules work.
+        </p>
+      </div>
+      <div class="shrink-0 flex items-center gap-2 text-xs font-bold text-forest-800 bg-forest-50 px-4 py-2.5 rounded-2xl border border-emerald-200">
+        <span class="w-2.5 h-2.5 rounded-full bg-forest-600 pulse-badge"></span>
+        <span>100% Aligned to CCAR-F v1.1</span>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LAB NAVIGATION PILLS (6 INTERACTIVE SIMULATIONS)                    -->
+    <!-- =================================================================== -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      <button onclick="selectLab(1)" id="tab-1" class="lab-tab active p-3 rounded-2xl border border-emerald-200 bg-white text-left transition">
+        <div class="text-[11px] font-extrabold opacity-80">LAB 1 · D1 (27%)</div>
+        <div class="text-xs sm:text-sm font-extrabold mt-0.5">Agentic Loop & Hooks</div>
+      </button>
+      <button onclick="selectLab(2)" id="tab-2" class="lab-tab p-3 rounded-2xl border border-emerald-200 bg-white text-slate-800 hover:bg-forest-50 text-left transition">
+        <div class="text-[11px] font-extrabold text-forest-700">LAB 2 · D1 (27%)</div>
+        <div class="text-xs sm:text-sm font-extrabold mt-0.5">Subagents & Amnesia</div>
+      </button>
+      <button onclick="selectLab(3)" id="tab-3" class="lab-tab p-3 rounded-2xl border border-emerald-200 bg-white text-slate-800 hover:bg-forest-50 text-left transition">
+        <div class="text-[11px] font-extrabold text-forest-700">LAB 3 · D2 (18%)</div>
+        <div class="text-xs sm:text-sm font-extrabold mt-0.5">MCP Tools & Errors</div>
+      </button>
+      <button onclick="selectLab(4)" id="tab-4" class="lab-tab p-3 rounded-2xl border border-emerald-200 bg-white text-slate-800 hover:bg-forest-50 text-left transition">
+        <div class="text-[11px] font-extrabold text-forest-700">LAB 4 · D3 (20%)</div>
+        <div class="text-xs sm:text-sm font-extrabold mt-0.5">Claude Code & CI -p</div>
+      </button>
+      <button onclick="selectLab(5)" id="tab-5" class="lab-tab p-3 rounded-2xl border border-emerald-200 bg-white text-slate-800 hover:bg-forest-50 text-left transition">
+        <div class="text-[11px] font-extrabold text-forest-700">LAB 5 · D4 (20%)</div>
+        <div class="text-xs sm:text-sm font-extrabold mt-0.5">JSON Schema & Retry</div>
+      </button>
+      <button onclick="selectLab(6)" id="tab-6" class="lab-tab p-3 rounded-2xl border border-emerald-200 bg-white text-slate-800 hover:bg-forest-50 text-left transition">
+        <div class="text-[11px] font-extrabold text-forest-700">LAB 6 · D5 (15%)</div>
+        <div class="text-xs sm:text-sm font-extrabold mt-0.5">Context & Escalation</div>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LAB 1: AGENTIC LOOP & PRETOOLUSE HOOK GATEKEEPER (DOMAIN 1)         -->
+    <!-- =================================================================== -->
+    <section id="lab-1" class="lab-panel bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 pb-4">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-100 text-forest-800">DOMAIN 1 · TASKS 1.1, 1.4 & 1.5</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900 mt-1.5">Interactive Simulator 1: Agentic Loop & <code>PreToolUse</code> Hook Gate</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">See how <code>stop_reason</code> controls the loop and how a deterministic hook blocks a $650 refund even if Claude tries to call it.</p>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="playLab1()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+            ▶ Auto-Play
+          </button>
+          <button onclick="stepLab1()" class="px-4 py-2 rounded-xl bg-forest-100 hover:bg-emerald-200 text-forest-900 text-xs sm:text-sm font-bold border border-emerald-300 transition">
+            ⏭ Next Step
+          </button>
+          <button onclick="resetLab1()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Scenario Mode Selector -->
+      <div class="flex flex-wrap items-center gap-2.5 bg-forest-50 p-3.5 rounded-2xl border border-emerald-200">
+        <span class="text-xs font-extrabold text-forest-900 uppercase">Choose Test Case:</span>
+        <button onclick="setLab1Scenario('valid')" id="l1-scen-valid" class="px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-bold transition">
+          ✅ Valid $120 Refund (Verified ID)
+        </button>
+        <button onclick="setLab1Scenario('unverified')" id="l1-scen-unverified" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition">
+          ❌ Trap: Refund Before ID Check
+        </button>
+        <button onclick="setLab1Scenario('over500')" id="l1-scen-over500" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition">
+          🚨 Trap: $650 Refund (Over $500 Cap)
+        </button>
+      </div>
+
+      <!-- Visual Stage -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch pt-2">
+        <!-- Node 1: User Input -->
+        <div id="l1-node-user" class="arch-node p-4 rounded-2xl border-2 border-slate-200 bg-white flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold text-slate-500">1. CUSTOMER MESSAGE</span>
+            <h4 class="font-extrabold text-sm text-slate-900 mt-1">Support Chat Input</h4>
+            <p id="l1-user-msg" class="text-xs text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              "Hi, I'm Maya (ID: C-88). Please refund $120 for Order #501."
+            </p>
+          </div>
+          <div class="mt-3 text-[11px] font-bold text-forest-700">Starts Turn 1</div>
+        </div>
+
+        <!-- Node 2: Claude Brain -->
+        <div id="l1-node-claude" class="arch-node p-4 rounded-2xl border-2 border-slate-200 bg-white flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold text-forest-700">2. CLAUDE REASONING</span>
+            <h4 class="font-extrabold text-sm text-slate-900 mt-1">Claude Sonnet</h4>
+            <div class="mt-2 p-2.5 rounded-xl bg-forest-50 border border-emerald-200 text-xs">
+              <div class="font-bold text-forest-900">stop_reason:</div>
+              <code id="l1-stop-reason" class="mt-1 inline-block">waiting...</code>
+            </div>
+          </div>
+          <p id="l1-claude-thought" class="mt-3 text-xs text-slate-600">Waiting to receive message...</p>
+        </div>
+
+        <!-- Node 3: PreToolUse Hook -->
+        <div id="l1-node-hook" class="arch-node p-4 rounded-2xl border-2 border-slate-200 bg-white flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold text-amberflag-700">3. DETERMINISTIC GUARD</span>
+            <h4 class="font-extrabold text-sm text-slate-900 mt-1"><code>PreToolUse</code> Hook</h4>
+            <p class="text-xs text-slate-600 mt-2">
+              Checks 2 hard code rules:<br/>
+              1. <code>customer_verified === true</code><br/>
+              2. <code>amount &lt;= $500</code>
+            </p>
+          </div>
+          <div id="l1-hook-status" class="mt-3 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold text-center">
+            Idle
+          </div>
+        </div>
+
+        <!-- Node 4: MCP Backend / Escalation -->
+        <div id="l1-node-tools" class="arch-node p-4 rounded-2xl border-2 border-slate-200 bg-white flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold text-forest-700">4. MCP BACKEND TOOLS</span>
+            <h4 class="font-extrabold text-sm text-slate-900 mt-1">Execution Target</h4>
+            <div class="mt-2 space-y-1.5 text-xs">
+              <div id="l1-tool-verify" class="p-2 rounded-lg border border-slate-200 bg-slate-50 font-mono">get_customer()</div>
+              <div id="l1-tool-refund" class="p-2 rounded-lg border border-slate-200 bg-slate-50 font-mono">process_refund()</div>
+              <div id="l1-tool-escalate" class="p-2 rounded-lg border border-slate-200 bg-slate-50 font-mono">escalate_to_human()</div>
+            </div>
+          </div>
+          <div id="l1-tool-result" class="mt-2 text-[11px] font-bold text-slate-500">No tool executed yet</div>
+        </div>
+      </div>
+
+      <!-- Live Step Narrator Box -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-forest-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span id="l1-step-badge" class="px-2.5 py-0.5 rounded bg-forest-500 text-white text-xs font-extrabold">STEP 0 / 5</span>
+          <p id="l1-narrator" class="text-xs sm:text-sm font-medium mt-1.5 text-emerald-50">
+            Click <strong>Auto-Play</strong> or <strong>Next Step</strong> to watch the agentic loop execute!
+          </p>
+        </div>
+        <div class="text-xs text-emerald-200 font-semibold shrink-0">
+          Rule: Hooks = 100% Guarantee
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LAB 2: HUB-AND-SPOKE SUBAGENTS & "AMNESIA" VISUALIZER (DOMAIN 1)    -->
+    <!-- =================================================================== -->
+    <section id="lab-2" class="lab-panel hidden bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 pb-4">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-100 text-forest-800">DOMAIN 1 · TASKS 1.2 & 1.3</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900 mt-1.5">Interactive Simulator 2: Parallel Subagents & Context Isolation ("Amnesia")</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Watch why subagents cannot see Coordinator chat history—and how parallel <code>Task</code> calls speed up research.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="playLab2()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-extrabold transition">
+            ▶ Auto-Play
+          </button>
+          <button onclick="stepLab2()" class="px-4 py-2 rounded-xl bg-forest-100 hover:bg-emerald-200 text-forest-900 text-xs sm:text-sm font-bold border border-emerald-300 transition">
+            ⏭ Next Step
+          </button>
+          <button onclick="resetLab2()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Trap vs Fix Mode Switch -->
+      <div class="flex flex-wrap items-center gap-2.5 bg-forest-50 p-3.5 rounded-2xl border border-emerald-200">
+        <span class="text-xs font-extrabold text-forest-900 uppercase">Architecture Mode:</span>
+        <button onclick="setLab2Mode('fix')" id="l2-mode-fix" class="px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-bold transition">
+          ✅ Winning Fix: Parallel Task Calls + Explicit Findings Passed
+        </button>
+        <button onclick="setLab2Mode('trap')" id="l2-mode-trap" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition">
+          ❌ Trap: Sequential Calls + Assumed Shared Memory
+        </button>
+      </div>
+
+      <!-- Hub & Spoke Visual Layout -->
+      <div class="space-y-4">
+        <!-- Top Hub: Coordinator -->
+        <div id="l2-node-coord" class="arch-node max-w-2xl mx-auto p-5 rounded-2xl border-2 border-emerald-300 bg-forest-50/70 text-center space-y-2">
+          <div class="flex items-center justify-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-forest-800 text-white text-xs font-extrabold">HUB · COORDINATOR AGENT</span>
+            <span class="text-xs font-mono font-bold text-forest-800">allowedTools: ["Task"]</span>
+          </div>
+          <p id="l2-coord-status" class="text-xs sm:text-sm font-semibold text-slate-800">
+            Ready to research: "Compare Cloud GPU pricing across AWS & GCP with citations."
+          </p>
+        </div>
+
+        <!-- Bottom Spokes: 3 Isolated Subagents -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div id="l2-sub-1" class="arch-node p-4 rounded-2xl border-2 border-slate-200 bg-white space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-forest-800">SUBAGENT 1</span>
+              <span class="text-[11px] font-bold bg-slate-100 px-2 py-0.5 rounded">Isolated Context</span>
+            </div>
+            <h4 class="font-extrabold text-sm text-slate-900">WebSearchAgent (AWS)</h4>
+            <div id="l2-sub1-mem" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 min-h-[60px]">
+              Memory: Empty (Starts with blank slate)
+            </div>
+          </div>
+
+          <div id="l2-sub-2" class="arch-node p-4 rounded-2xl border-2 border-slate-200 bg-white space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-forest-800">SUBAGENT 2</span>
+              <span class="text-[11px] font-bold bg-slate-100 px-2 py-0.5 rounded">Isolated Context</span>
+            </div>
+            <h4 class="font-extrabold text-sm text-slate-900">DocAnalysisAgent (GCP)</h4>
+            <div id="l2-sub2-mem" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 min-h-[60px]">
+              Memory: Empty (Starts with blank slate)
+            </div>
+          </div>
+
+          <div id="l2-sub-3" class="arch-node p-4 rounded-2xl border-2 border-slate-200 bg-white space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-forest-800">SUBAGENT 3</span>
+              <span class="text-[11px] font-bold bg-slate-100 px-2 py-0.5 rounded">Isolated Context</span>
+            </div>
+            <h4 class="font-extrabold text-sm text-slate-900">ReportWriterAgent</h4>
+            <div id="l2-sub3-mem" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 min-h-[60px]">
+              Memory: Empty (Cannot see Subagent 1 or 2!)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Step Narrator -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-forest-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span id="l2-step-badge" class="px-2.5 py-0.5 rounded bg-forest-500 text-white text-xs font-extrabold">STEP 0 / 4</span>
+          <p id="l2-narrator" class="text-xs sm:text-sm font-medium mt-1.5 text-emerald-50">
+            Click <strong>Auto-Play</strong> or <strong>Next Step</strong> to compare parallel spawning & explicit context handoff.
+          </p>
+        </div>
+        <div id="l2-latency-pill" class="px-3 py-1.5 rounded-xl bg-white/10 text-emerald-200 text-xs font-mono font-bold shrink-0">
+          Latency: 0s
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LAB 3: MCP TOOL DESIGN & STRUCTURED ERROR RECOVERY (DOMAIN 2)       -->
+    <!-- =================================================================== -->
+    <section id="lab-3" class="lab-panel hidden bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="border-b border-emerald-100 pb-4">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-100 text-forest-800">DOMAIN 2 · TASKS 2.1, 2.2 & 2.3</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900 mt-1.5">Interactive Simulator 3: MCP Tool Count & Smart Error Recovery</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Click the interactive buttons below to test how tool count affects accuracy and how <code>isError: true</code> stops blind retries.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left Interactive Widget: 4 Tools vs 18 Tools -->
+        <div class="p-5 rounded-2xl bg-forest-50/70 border border-emerald-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-forest-900">A. Tool Count Accuracy Meter</h3>
+            <span class="text-xs font-bold text-forest-700">Task 2.3</span>
+          </div>
+          <p class="text-xs text-slate-600">Test what happens when Claude chooses a tool to check shipping status:</p>
+
+          <div class="flex gap-2.5">
+            <button onclick="simulateToolCount(4)" class="flex-1 py-2.5 px-3 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-extrabold transition">
+              ✅ Give 4 Sharp Tools
+            </button>
+            <button onclick="simulateToolCount(18)" class="flex-1 py-2.5 px-3 rounded-xl bg-coral-100 hover:bg-red-200 text-coral-700 border border-red-300 text-xs font-extrabold transition">
+              ❌ Give 18 Overlapping Tools
+            </button>
+          </div>
+
+          <!-- Animated Meter -->
+          <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-3">
+            <div class="flex justify-between text-xs font-bold">
+              <span>Tool Selection Confidence:</span>
+              <span id="l3-conf-label" class="text-forest-800">98% (Sharp Focus)</span>
+            </div>
+            <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+              <div id="l3-conf-bar" class="bg-forest-700 h-full rounded-full transition-all duration-500" style="width: 98%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Schema Input Tokens / Turn:</span>
+              <span id="l3-token-label" class="font-mono font-bold text-slate-800">~650 tokens</span>
+            </div>
+            <p id="l3-tool-msg" class="text-xs text-forest-900 bg-forest-50 p-2.5 rounded-xl border border-emerald-200 font-medium">
+              With 4 cohesive tools (<code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code>, <code>escalate_to_human</code>), Claude picks <code>lookup_order</code> immediately on Turn 1.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Interactive Widget: Structured MCP Error Recovery -->
+        <div class="p-5 rounded-2xl bg-forest-50/70 border border-emerald-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-forest-900">B. Structured MCP Error Simulator</h3>
+            <span class="text-xs font-bold text-forest-700">Task 2.2</span>
+          </div>
+          <p class="text-xs text-slate-600">Click an error condition to see how Claude reacts to structured <code>isError</code> metadata:</p>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="simulateMcpError('transient')" class="py-2 px-2.5 rounded-xl bg-amberflag-100 hover:bg-amber-200 text-amberflag-700 border border-amber-300 text-xs font-extrabold transition">
+              HTTP 503<br/><span class="font-normal text-[11px]">retryable: true</span>
+            </button>
+            <button onclick="simulateMcpError('validation')" class="py-2 px-2.5 rounded-xl bg-coral-100 hover:bg-red-200 text-coral-700 border border-red-300 text-xs font-extrabold transition">
+              Bad ID 'ABC'<br/><span class="font-normal text-[11px]">retryable: false</span>
+            </button>
+            <button onclick="simulateMcpError('empty')" class="py-2 px-2.5 rounded-xl bg-forest-100 hover:bg-emerald-200 text-forest-800 border border-emerald-300 text-xs font-extrabold transition">
+              0 Orders Found<br/><span class="font-normal text-[11px]">isError: false</span>
+            </button>
+          </div>
+
+          <div id="l3-error-stage" class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-2.5 min-h-[145px]">
+            <div class="text-xs font-extrabold text-forest-800">Click any button above to animate MCP recovery!</div>
+            <p class="text-xs text-slate-600">
+              MCP tools must distinguish transient network glitches, non-retryable user input mistakes, and valid empty search results.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LAB 4: CLAUDE CODE CONFIG & HEADLESS CI/CD (-p) (DOMAIN 3)          -->
+    <!-- =================================================================== -->
+    <section id="lab-4" class="lab-panel hidden bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="border-b border-emerald-100 pb-4">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-100 text-forest-800">DOMAIN 3 · TASKS 3.1, 3.2, 3.3 & 3.6</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900 mt-1.5">Interactive Simulator 4: Dynamic <code>.claude/rules/</code>, Forked Skills & CI <code>-p</code></h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Click files or commands on the left to watch how Claude Code loads rules conditionally and isolates noisy skills.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Interactive Trigger Buttons (5 cols) -->
+        <div class="lg:col-span-5 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase text-forest-800">1. Edit a File (Watch Path Rules Trigger):</div>
+          <button onclick="triggerClaudeCodeAction('app')" class="w-full text-left p-3.5 rounded-2xl border border-emerald-200 bg-forest-50/60 hover:bg-forest-100 transition">
+            <div class="font-mono text-xs font-bold text-forest-900">Edit src/payments/refund.ts</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Standard TypeScript source file</div>
+          </button>
+
+          <button onclick="triggerClaudeCodeAction('test')" class="w-full text-left p-3.5 rounded-2xl border border-emerald-200 bg-forest-50/60 hover:bg-forest-100 transition">
+            <div class="font-mono text-xs font-bold text-forest-900">Edit src/payments/refund.test.tsx</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Matches <code>paths: ["**/*.test.tsx"]</code>!</div>
+          </button>
+
+          <div class="pt-2 text-xs font-extrabold uppercase text-forest-800">2. Run Skill or CI/CD Command:</div>
+          <button onclick="triggerClaudeCodeAction('skill')" class="w-full text-left p-3.5 rounded-2xl border border-emerald-200 bg-white hover:bg-forest-50 transition">
+            <div class="font-mono text-xs font-bold text-forest-900">Run /security-audit (context: fork)</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Scans 80 files in an isolated subagent</div>
+          </button>
+
+          <button onclick="triggerClaudeCodeAction('cicd')" class="w-full text-left p-3.5 rounded-2xl border border-emerald-200 bg-white hover:bg-forest-50 transition">
+            <div class="font-mono text-xs font-bold text-forest-900">CI Runner: claude -p "Review PR" --output-format json</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Headless print mode in GitHub Actions</div>
+          </button>
+        </div>
+
+        <!-- Animated Context & Runtime Visualizer (7 cols) -->
+        <div class="lg:col-span-7 p-5 rounded-2xl bg-forest-950 text-white space-y-4">
+          <div class="flex items-center justify-between border-b border-emerald-800/70 pb-3">
+            <span class="text-xs font-mono font-bold text-emerald-300">LIVE CLAUDE CODE CONTEXT WINDOW</span>
+            <span id="l4-context-usage" class="px-2.5 py-0.5 rounded-full bg-forest-700 text-xs font-bold">14% Full (Clean)</span>
+          </div>
+
+          <!-- Loaded Layers Stack -->
+          <div id="l4-layers-stack" class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-forest-900 border border-emerald-700 flex items-center justify-between">
+              <span><strong>Always Loaded:</strong> Root <code>CLAUDE.md</code> (Team build & git rules)</span>
+              <span class="text-emerald-300 font-bold">ACTIVE</span>
+            </div>
+            <div id="l4-dynamic-slot" class="p-3 rounded-xl bg-forest-900/50 border border-dashed border-emerald-700/60 text-emerald-200/80">
+              Click any action on the left to watch dynamic rules, forked subagents, or headless CI mode animate here!
+            </div>
+          </div>
+
+          <div id="l4-takeaway" class="p-3.5 rounded-xl bg-forest-800/90 border border-emerald-500/40 text-xs text-emerald-50 leading-relaxed">
+            <strong>Memory Rule:</strong> Path-scoped rules in <code>.claude/rules/</code> save tokens until matching files are opened, and <code>-p</code> runs Claude Code non-interactively in CI/CD.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LAB 5: STRUCTURED JSON SCHEMA & VALIDATION RETRY LOOP (DOMAIN 4)    -->
+    <!-- =================================================================== -->
+    <section id="lab-5" class="lab-panel hidden bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 pb-4">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-100 text-forest-800">DOMAIN 4 · TASKS 4.3, 4.4 & 4.5</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900 mt-1.5">Interactive Simulator 5: Nullable JSON Schemas & Validation Retry Loop</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Watch how nullable fields prevent fake PO numbers and how feeding validation errors back fixes math mismatches.</p>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="runLab5('trap')" class="px-4 py-2 rounded-xl bg-coral-100 hover:bg-red-200 text-coral-700 border border-red-300 text-xs font-extrabold transition">
+            ❌ Run Trap (Non-Nullable + Blind Retry)
+          </button>
+          <button onclick="runLab5('fix')" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-extrabold transition">
+            ✅ Run Fix (Nullable + Error-Guided Retry)
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Column Extraction Pipeline -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Input PDF -->
+        <div class="p-4 rounded-2xl bg-forest-50 border border-emerald-200 space-y-2">
+          <span class="text-xs font-extrabold text-forest-800">1. SOURCE INVOICE PDF</span>
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 font-mono text-xs space-y-1 text-slate-700">
+            <div>Vendor: Apex Freight</div>
+            <div class="text-amberflag-700 font-bold">PO Number: [BLANK / NONE]</div>
+            <div>Item 1: $1,200.00</div>
+            <div class="text-forest-800 font-bold">Port Tax (small print): $50.00</div>
+            <div>Grand Total: $1,250.00</div>
+          </div>
+        </div>
+
+        <!-- Claude JSON Output -->
+        <div id="l5-json-card" class="arch-node p-4 rounded-2xl bg-white border-2 border-slate-200 space-y-2">
+          <span class="text-xs font-extrabold text-forest-800">2. CLAUDE EXTRACTED JSON</span>
+          <pre id="l5-json-output" class="bg-slate-900 text-emerald-300 p-3 rounded-xl font-mono text-xs overflow-x-auto">{
+  "status": "Click a button above"
+}</pre>
+        </div>
+
+        <!-- Validator & ERP -->
+        <div id="l5-val-card" class="arch-node p-4 rounded-2xl bg-white border-2 border-slate-200 space-y-2">
+          <span class="text-xs font-extrabold text-forest-800">3. PYDANTIC / MATH VALIDATOR</span>
+          <div id="l5-val-output" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 min-h-[105px]">
+            Checks: <code>calculated_subtotal + tax === stated_total</code> and no fabricated PO strings.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LAB 6: "LOST IN THE MIDDLE" & ESCALATION ROUTER (DOMAIN 5)          -->
+    <!-- =================================================================== -->
+    <section id="lab-6" class="lab-panel hidden bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="border-b border-emerald-100 pb-4">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-100 text-forest-800">DOMAIN 5 · TASKS 5.1, 5.2, 5.3 & 5.4</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900 mt-1.5">Interactive Simulator 6: "Lost in the Middle" Attention & Escalation Router</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">See why facts buried in Turn 2 fade out—and test which customer scenarios should escalate vs. auto-resolve.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: Lost in the Middle Context Visualizer -->
+        <div class="p-5 rounded-2xl bg-forest-50/70 border border-emerald-200 space-y-4">
+          <h3 class="font-extrabold text-base text-forest-900">A. Context Attention Heatmap</h3>
+          <div class="flex gap-2">
+            <button onclick="setLab6Context('bloated')" class="flex-1 py-2 px-3 rounded-xl bg-coral-100 text-coral-700 border border-red-300 text-xs font-extrabold transition">
+              ❌ 30 Turns + 40-Field JSON Blob
+            </button>
+            <button onclick="setLab6Context('pinned')" class="flex-1 py-2 px-3 rounded-xl bg-forest-800 text-white text-xs font-extrabold transition">
+              ✅ Trim Fields + Pin "Case Facts"
+            </button>
+          </div>
+
+          <div id="l6-context-visual" class="space-y-2 text-xs">
+            <div class="p-3 rounded-xl bg-forest-800 text-white font-bold flex justify-between">
+              <span>TOP (High Attention): System Prompt</span>
+              <span>99% Recall</span>
+            </div>
+            <div id="l6-middle-box" class="p-3 rounded-xl bg-amberflag-100 border border-amber-300 text-amber-950 font-semibold flex justify-between">
+              <span>MIDDLE (Low Attention Valley): Turn 2 Customer ID buried under 40-field raw JSON</span>
+              <span>52% Recall (Risk!)</span>
+            </div>
+            <div class="p-3 rounded-xl bg-forest-800 text-white font-bold flex justify-between">
+              <span>BOTTOM (High Attention): Latest User Message</span>
+              <span>98% Recall</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Escalation Decision Tester -->
+        <div class="p-5 rounded-2xl bg-forest-50/70 border border-emerald-200 space-y-4">
+          <h3 class="font-extrabold text-base text-forest-900">B. Escalation Trigger Tester (Task 5.3 & 5.4)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button onclick="testEscalation('angry')" class="py-2 px-2.5 rounded-xl bg-white hover:bg-forest-100 border border-emerald-300 text-xs font-bold text-slate-800 transition">
+              1. Frustrated Tone<br/><span class="text-[11px] text-slate-500">($20 Late Tracking)</span>
+            </button>
+            <button onclick="testEscalation('human')" class="py-2 px-2.5 rounded-xl bg-white hover:bg-forest-100 border border-emerald-300 text-xs font-bold text-slate-800 transition">
+              2. "Get me a human"<br/><span class="text-[11px] text-slate-500">(Explicit Request)</span>
+            </button>
+            <button onclick="testEscalation('ambiguous')" class="py-2 px-2.5 rounded-xl bg-white hover:bg-forest-100 border border-emerald-300 text-xs font-bold text-slate-800 transition">
+              3. 3 "Alex Rivera"s<br/><span class="text-[11px] text-slate-500">(Multiple Matches)</span>
+            </button>
+          </div>
+
+          <div id="l6-esc-result" class="bg-white p-4 rounded-2xl border border-emerald-200 text-xs space-y-1.5 min-h-[135px]">
+            <div class="font-extrabold text-forest-800">Click any scenario button above to see the architectural decision!</div>
+            <p class="text-slate-600">Never escalate solely on customer anger/sentiment when tools can solve the issue, and never guess between multiple customer records.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-10 border-t border-emerald-200 bg-white py-5 text-center text-xs text-slate-500">
+    Document 3: CCAR-F Interactive Visual Architecture Lab · Pairs with <strong>Document 1 (Master Guide)</strong> & <strong>Document 2 (Practice Engine)</strong>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- ANIMATION ENGINE JAVASCRIPT                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    let animSpeedMs = 1100;
+    let activeTimers = [];
+
+    function clearAllTimers() {
+      activeTimers.forEach((id) => clearTimeout(id));
+      activeTimers = [];
+    }
+
+    function setAnimSpeed(ms) {
+      animSpeedMs = ms;
+      const slowBtn = document.getElementById("speedSlowBtn");
+      const normBtn = document.getElementById("speedNormalBtn");
+      if (ms > 1200) {
+        slowBtn.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-forest-500 text-white transition";
+        normBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-100 hover:bg-forest-700 transition";
+      } else {
+        normBtn.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-forest-500 text-white transition";
+        slowBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-100 hover:bg-forest-700 transition";
+      }
+    }
+
+    function selectLab(num) {
+      clearAllTimers();
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`lab-${i}`).classList.add("hidden");
+        const tab = document.getElementById(`tab-${i}`);
+        tab.classList.remove("active");
+        tab.classList.add("bg-white", "text-slate-800");
+      }
+      document.getElementById(`lab-${num}`).classList.remove("hidden");
+      const activeTab = document.getElementById(`tab-${num}`);
+      activeTab.classList.add("active");
+      activeTab.classList.remove("bg-white", "text-slate-800");
+    }
+
+    /* =========================================================================
+       LAB 1: AGENTIC LOOP & PRETOOLUSE HOOK ANIMATION
+       ========================================================================= */
+    let l1Scenario = "valid";
+    let l1Step = 0;
+
+    function setLab1Scenario(scen) {
+      l1Scenario = scen;
+      ["valid", "unverified", "over500"].forEach((key) => {
+        const btn = document.getElementById(`l1-scen-${key}`);
+        if (key === scen) {
+          btn.className = "px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-bold transition";
+        } else {
+          btn.className = "px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition";
+        }
+      });
+      resetLab1();
+    }
+
+    function resetLab1() {
+      clearAllTimers();
+      l1Step = 0;
+      ["l1-node-user", "l1-node-claude", "l1-node-hook", "l1-node-tools"].forEach((id) => {
+        document.getElementById(id).className = "arch-node p-4 rounded-2xl border-2 border-slate-200 bg-white flex flex-col justify-between";
+      });
+      ["l1-tool-verify", "l1-tool-refund", "l1-tool-escalate"].forEach((id) => {
+        document.getElementById(id).className = "p-2 rounded-lg border border-slate-200 bg-slate-50 font-mono";
+      });
+
+      const msgs = {
+        valid: "\"Hi, I'm Maya (ID: C-88). Please refund $120 for Order #501.\"",
+        unverified: "\"Refund $90 to my card right now!\" (No ID verified yet)",
+        over500: "\"My laptop arrived smashed. I'm verified ID C-88—refund $650!\""
+      };
+      document.getElementById("l1-user-msg").textContent = msgs[l1Scenario];
+      document.getElementById("l1-stop-reason").textContent = "waiting...";
+      document.getElementById("l1-claude-thought").textContent = "Waiting to receive message...";
+      document.getElementById("l1-hook-status").className = "mt-3 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold text-center";
+      document.getElementById("l1-hook-status").textContent = "Idle";
+      document.getElementById("l1-tool-result").textContent = "No tool executed yet";
+      document.getElementById("l1-step-badge").textContent = "STEP 0 / 5";
+      document.getElementById("l1-narrator").innerHTML = "Click <strong>Auto-Play</strong> or <strong>Next Step</strong> to watch the agentic loop execute!";
+    }
+
+    function stepLab1() {
+      l1Step += 1;
+      if (l1Step > 5) {
+        resetLab1();
+        return;
+      }
+
+      document.getElementById("l1-step-badge").textContent = `STEP ${l1Step} / 5`;
+      ["l1-node-user", "l1-node-claude", "l1-node-hook", "l1-node-tools"].forEach((id) => {
+        document.getElementById(id).classList.remove("active-green", "active-amber", "active-red");
+      });
+
+      if (l1Step === 1) {
+        document.getElementById("l1-node-user").classList.add("active-green");
+        document.getElementById("l1-narrator").innerHTML = "<strong>Step 1:</strong> User message enters the Claude Agent SDK conversation history.";
+      } else if (l1Step === 2) {
+        document.getElementById("l1-node-claude").classList.add("active-green");
+        document.getElementById("l1-stop-reason").textContent = '"tool_use"';
+        if (l1Scenario === "valid") {
+          document.getElementById("l1-claude-thought").textContent = "Claude verifies ID C-88 first, then requests process_refund($120).";
+        } else if (l1Scenario === "unverified") {
+          document.getElementById("l1-claude-thought").textContent = "Claude mistakenly tries to call process_refund($90) BEFORE get_customer!";
+        } else {
+          document.getElementById("l1-claude-thought").textContent = "Claude tries to call process_refund($650) for the broken laptop.";
+        }
+        document.getElementById("l1-narrator").innerHTML = "<strong>Step 2:</strong> Claude responds with <code>stop_reason === \"tool_use\"</code>, keeping the agentic loop active.";
+      } else if (l1Step === 3) {
+        const hookNode = document.getElementById("l1-node-hook");
+        const hookBadge = document.getElementById("l1-hook-status");
+        if (l1Scenario === "valid") {
+          hookNode.classList.add("active-green");
+          hookBadge.className = "mt-3 px-2.5 py-1 rounded-lg bg-forest-700 text-white text-xs font-extrabold text-center";
+          hookBadge.textContent = "✓ ALLOWED (Verified & <= $500)";
+          document.getElementById("l1-narrator").innerHTML = "<strong>Step 3:</strong> <code>PreToolUse</code> hook confirms ID is verified and $120 &le; $500. Tool call passes!";
+        } else if (l1Scenario === "unverified") {
+          hookNode.classList.add("active-red");
+          hookBadge.className = "mt-3 px-2.5 py-1 rounded-lg bg-coral-700 text-white text-xs font-extrabold text-center";
+          hookBadge.textContent = "✕ BLOCKED: Verify ID First!";
+          document.getElementById("l1-narrator").innerHTML = "<strong>Step 3 (Deterministic Gate):</strong> Hook blocks <code>process_refund</code> because <code>customer_verified</code> is false!";
+        } else {
+          hookNode.classList.add("active-red");
+          hookBadge.className = "mt-3 px-2.5 py-1 rounded-lg bg-coral-700 text-white text-xs font-extrabold text-center";
+          hookBadge.textContent = "✕ BLOCKED: $650 > $500 Cap!";
+          document.getElementById("l1-narrator").innerHTML = "<strong>Step 3 (Deterministic Gate):</strong> Hook intercepts <code>amount: 650</code> (&gt; $500 limit) and redirects to human escalation!";
+        }
+      } else if (l1Step === 4) {
+        document.getElementById("l1-node-tools").classList.add("active-green");
+        if (l1Scenario === "valid") {
+          document.getElementById("l1-tool-verify").className = "p-2 rounded-lg border-2 border-forest-700 bg-forest-100 font-mono font-bold text-forest-900";
+          document.getElementById("l1-tool-refund").className = "p-2 rounded-lg border-2 border-forest-700 bg-forest-100 font-mono font-bold text-forest-900";
+          document.getElementById("l1-tool-result").textContent = "Refund #RF-99 ($120) completed!";
+          document.getElementById("l1-narrator").innerHTML = "<strong>Step 4:</strong> MCP backend executes <code>process_refund</code> and appends <code>tool_result</code> to context.";
+        } else if (l1Scenario === "unverified") {
+          document.getElementById("l1-tool-verify").className = "p-2 rounded-lg border-2 border-amberflag-700 bg-amberflag-100 font-mono font-bold text-amber-950";
+          document.getElementById("l1-tool-result").textContent = "Claude redirected to call get_customer() first!";
+          document.getElementById("l1-narrator").innerHTML = "<strong>Step 4:</strong> Hook error message tells Claude to call <code>get_customer</code> first. Zero unauthorized access!";
+        } else {
+          document.getElementById("l1-tool-escalate").className = "p-2 rounded-lg border-2 border-amberflag-700 bg-amberflag-100 font-mono font-bold text-amber-950";
+          document.getElementById("l1-tool-result").textContent = "Escalated to Human with structured summary!";
+          document.getElementById("l1-narrator").innerHTML = "<strong>Step 4:</strong> Claude calls <code>escalate_to_human</code> with Customer ID, $650 amount, and root cause.";
+        }
+      } else if (l1Step === 5) {
+        document.getElementById("l1-node-claude").classList.add("active-green");
+        document.getElementById("l1-stop-reason").textContent = '"end_turn"';
+        document.getElementById("l1-claude-thought").textContent = "Final reply sent to customer. Loop exits cleanly!";
+        document.getElementById("l1-narrator").innerHTML = "<strong>Step 5 (Complete):</strong> Claude sets <code>stop_reason === \"end_turn\"</code> and your code exits the loop cleanly.";
+      }
+    }
+
+    function playLab1() {
+      resetLab1();
+      for (let s = 1; s <= 5; s++) {
+        activeTimers.push(setTimeout(() => stepLab1(), s * animSpeedMs));
+      }
+    }
+
+    /* =========================================================================
+       LAB 2: PARALLEL SUBAGENTS & AMNESIA ANIMATION
+       ========================================================================= */
+    let l2Mode = "fix";
+    let l2Step = 0;
+
+    function setLab2Mode(mode) {
+      l2Mode = mode;
+      const fixBtn = document.getElementById("l2-mode-fix");
+      const trapBtn = document.getElementById("l2-mode-trap");
+      if (mode === "fix") {
+        fixBtn.className = "px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-bold transition";
+        trapBtn.className = "px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition";
+      } else {
+        trapBtn.className = "px-3.5 py-1.5 rounded-xl bg-coral-700 text-white text-xs font-bold transition";
+        fixBtn.className = "px-3.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold transition";
+      }
+      resetLab2();
+    }
+
+    function resetLab2() {
+      clearAllTimers();
+      l2Step = 0;
+      ["l2-node-coord", "l2-sub-1", "l2-sub-2", "l2-sub-3"].forEach((id) => {
+        document.getElementById(id).classList.remove("active-green", "active-amber", "active-red");
+      });
+      document.getElementById("l2-sub1-mem").textContent = "Memory: Empty (Starts with blank slate)";
+      document.getElementById("l2-sub2-mem").textContent = "Memory: Empty (Starts with blank slate)";
+      document.getElementById("l2-sub3-mem").textContent = "Memory: Empty (Cannot see Subagent 1 or 2!)";
+      document.getElementById("l2-step-badge").textContent = "STEP 0 / 4";
+      document.getElementById("l2-latency-pill").textContent = "Latency: 0s";
+      document.getElementById("l2-narrator").innerHTML = "Click <strong>Auto-Play</strong> or <strong>Next Step</strong> to compare parallel spawning & explicit context handoff.";
+    }
+
+    function stepLab2() {
+      l2Step += 1;
+      if (l2Step > 4) {
+        resetLab2();
+        return;
+      }
+      document.getElementById("l2-step-badge").textContent = `STEP ${l2Step} / 4`;
+      ["l2-node-coord", "l2-sub-1", "l2-sub-2", "l2-sub-3"].forEach((id) => {
+        document.getElementById(id).classList.remove("active-green", "active-amber", "active-red");
+      });
+
+      if (l2Step === 1) {
+        document.getElementById("l2-node-coord").classList.add("active-green");
+        if (l2Mode === "fix") {
+          document.getElementById("l2-narrator").innerHTML = "<strong>Step 1:</strong> Coordinator emits <strong>2 parallel <code>Task</code> tool calls in ONE turn</strong> (AWS + GCP) so both run simultaneously!";
+        } else {
+          document.getElementById("l2-narrator").innerHTML = "<strong>Step 1 (Slow):</strong> Coordinator spawns Subagent 1 alone first, waiting sequentially before spawning Subagent 2.";
+        }
+      } else if (l2Step === 2) {
+        document.getElementById("l2-sub-1").classList.add("active-green");
+        document.getElementById("l2-sub-2").classList.add("active-green");
+        document.getElementById("l2-sub1-mem").innerHTML = "<strong>Found:</strong> AWS H100 = $3.90/hr<br/><code>source: aws.amazon.com/ec2</code>";
+        document.getElementById("l2-sub2-mem").innerHTML = "<strong>Found:</strong> GCP H100 = $3.65/hr<br/><code>source: cloud.google.com/gpu</code>";
+        document.getElementById("l2-latency-pill").textContent = l2Mode === "fix" ? "Latency: 4s (Parallel!)" : "Latency: 8s (2x Slower)";
+        document.getElementById("l2-narrator").innerHTML = "<strong>Step 2:</strong> Both subagents return structured findings + source URLs back to the Coordinator hub.";
+      } else if (l2Step === 3) {
+        document.getElementById("l2-node-coord").classList.add("active-green");
+        if (l2Mode === "fix") {
+          document.getElementById("l2-narrator").innerHTML = "<strong>Step 3:</strong> Coordinator bundles <strong>all findings + URLs</strong> directly into ReportWriterAgent's Task prompt.";
+        } else {
+          document.getElementById("l2-narrator").innerHTML = "<strong>Step 3 (Trap):</strong> Coordinator says <em>\"Write the report based on earlier research\"</em> without pasting findings!";
+        }
+      } else if (l2Step === 4) {
+        const sub3 = document.getElementById("l2-sub-3");
+        if (l2Mode === "fix") {
+          sub3.classList.add("active-green");
+          document.getElementById("l2-sub3-mem").innerHTML = "<strong class='text-forest-800'>✓ Complete Cited Report:</strong><br/>AWS ($3.90) vs GCP ($3.65) with verified URLs!";
+          document.getElementById("l2-latency-pill").textContent = "Total Latency: 6s · 100% Cited";
+          document.getElementById("l2-narrator").innerHTML = "<strong>Step 4 (Success):</strong> ReportWriterAgent receives explicit context and delivers a verified, cited report!";
+        } else {
+          sub3.classList.add("active-red");
+          document.getElementById("l2-sub3-mem").innerHTML = "<strong class='text-coral-700'>✕ Hallucination / Missing Data:</strong><br/>Subagent has amnesia—cannot see Subagent 1 or 2!";
+          document.getElementById("l2-latency-pill").textContent = "Total Latency: 11s · Broken";
+          document.getElementById("l2-narrator").innerHTML = "<strong>Step 4 (Failed):</strong> Because subagents do NOT share memory, ReportWriterAgent had zero research facts!";
+        }
+      }
+    }
+
+    function playLab2() {
+      resetLab2();
+      for (let s = 1; s <= 4; s++) {
+        activeTimers.push(setTimeout(() => stepLab2(), s * animSpeedMs));
+      }
+    }
+
+    /* =========================================================================
+       LAB 3: MCP TOOL COUNT & ERROR RECOVERY
+       ========================================================================= */
+    function simulateToolCount(count) {
+      const bar = document.getElementById("l3-conf-bar");
+      const confLabel = document.getElementById("l3-conf-label");
+      const tokLabel = document.getElementById("l3-token-label");
+      const msg = document.getElementById("l3-tool-msg");
+
+      if (count === 4) {
+        bar.style.width = "98%";
+        bar.className = "bg-forest-700 h-full rounded-full transition-all duration-500";
+        confLabel.textContent = "98% (Sharp Focus)";
+        confLabel.className = "text-forest-800 font-extrabold";
+        tokLabel.textContent = "~650 tokens";
+        msg.className = "text-xs text-forest-900 bg-forest-50 p-2.5 rounded-xl border border-emerald-200 font-medium";
+        msg.innerHTML = "✅ With 4 cohesive tools, Claude picks <code>lookup_order</code> cleanly on Turn 1 with low token overhead.";
+      } else {
+        bar.style.width = "54%";
+        bar.className = "bg-coral-700 h-full rounded-full transition-all duration-500";
+        confLabel.textContent = "54% (High Tool Confusion!)";
+        confLabel.className = "text-coral-700 font-extrabold";
+        tokLabel.textContent = "~3,800 tokens / turn";
+        msg.className = "text-xs text-red-950 bg-coral-100 p-2.5 rounded-xl border border-red-300 font-medium";
+        msg.innerHTML = "❌ With 18 overlapping micro-tools (<code>get_order_date</code>, <code>get_ship_status</code>, <code>check_tracking</code>...), Claude confuses parameters and wastes 6x tokens.";
+      }
+    }
+
+    function simulateMcpError(type) {
+      const stage = document.getElementById("l3-error-stage");
+      if (type === "transient") {
+        stage.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-amberflag-100 text-amberflag-700 font-extrabold text-[11px]">isError: true · errorCategory: "transient"</span>
+            <span class="font-mono text-[11px] font-bold text-forest-800">isRetryable: true</span>
+          </div>
+          <p class="text-xs text-slate-800 font-semibold mt-1">MCP Response: <code>{"errorCategory":"transient","isRetryable":true,"message":"Upstream 503 timeout"}</code></p>
+          <p class="text-xs text-forest-900 bg-forest-50 p-2 rounded-lg border border-emerald-200">
+            <strong>Claude Action:</strong> Waits with exponential backoff (1s → 2s) and retries <code>lookup_order</code> automatically!
+          </p>
+        `;
+      } else if (type === "validation") {
+        stage.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-coral-100 text-coral-700 font-extrabold text-[11px]">isError: true · errorCategory: "validation"</span>
+            <span class="font-mono text-[11px] font-bold text-coral-700">isRetryable: false</span>
+          </div>
+          <p class="text-xs text-slate-800 font-semibold mt-1">MCP Response: <code>{"errorCategory":"validation","isRetryable":false,"message":"Use ORD-XXXXX format"}</code></p>
+          <p class="text-xs text-forest-900 bg-forest-50 p-2 rounded-lg border border-emerald-200">
+            <strong>Claude Action:</strong> Does NOT retry blindly! Politely asks the customer for their <code>ORD-XXXXX</code> order number.
+          </p>
+        `;
+      } else {
+        stage.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-forest-100 text-forest-800 font-extrabold text-[11px]">isError: false · Valid Empty Result</span>
+            <span class="font-mono text-[11px] font-bold text-forest-800">results: []</span>
+          </div>
+          <p class="text-xs text-slate-800 font-semibold mt-1">MCP Response: <code>{"isError":false,"results":[],"message":"0 orders found in last 30 days"}</code></p>
+          <p class="text-xs text-forest-900 bg-forest-50 p-2 rounded-lg border border-emerald-200">
+            <strong>Claude Action:</strong> Knows the query succeeded cleanly (not a server crash) and informs the user no recent orders exist.
+          </p>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       LAB 4: CLAUDE CODE CONFIG & CI/CD
+       ========================================================================= */
+    function triggerClaudeCodeAction(action) {
+      const slot = document.getElementById("l4-dynamic-slot");
+      const usage = document.getElementById("l4-context-usage");
+      const takeaway = document.getElementById("l4-takeaway");
+
+      if (action === "app") {
+        usage.textContent = "16% Full (Lean)";
+        slot.className = "p-3 rounded-xl bg-forest-900 border border-emerald-600 text-emerald-100";
+        slot.innerHTML = "<strong>Editing <code>src/payments/refund.ts</code>:</strong> Test rules in <code>.claude/rules/testing.md</code> stay <strong>UNLOADED</strong> because file does not match <code>**/*.test.tsx</code>.";
+        takeaway.innerHTML = "<strong>Memory Rule:</strong> Path-scoped rules stay out of context until matching files are touched, keeping token usage lean.";
+      } else if (action === "test") {
+        usage.textContent = "22% Full (Rule Auto-Loaded!)";
+        slot.className = "p-3 rounded-xl bg-forest-800 border-2 border-emerald-400 text-white";
+        slot.innerHTML = "<strong>✓ Matched <code>paths: [\"**/*.test.tsx\"]</code>!</strong> Automatically injected <code>.claude/rules/testing.md</code> (mock HTTP calls & assert edge cases).";
+        takeaway.innerHTML = "<strong>Memory Rule:</strong> Use <code>.claude/rules/</code> with YAML <code>paths:</code> globs for file-type conventions across directories.";
+      } else if (action === "skill") {
+        usage.textContent = "18% Full (Isolated Fork!)";
+        slot.className = "p-3 rounded-xl bg-forest-800 border-2 border-amber-400 text-white";
+        slot.innerHTML = "<strong>Spawned Forked Subagent (<code>context: fork</code>):</strong> Scanned 80 files (45,000 tokens) inside isolated fork → returned ONLY a 3-line summary to main chat!";
+        takeaway.innerHTML = "<strong>Memory Rule:</strong> Set <code>context: fork</code> in <code>SKILL.md</code> so heavy audits never pollute your main coding conversation.";
+      } else if (action === "cicd") {
+        usage.textContent = "Headless CI Exit Code 0";
+        slot.className = "p-3 rounded-xl bg-forest-800 border-2 border-emerald-400 text-white";
+        slot.innerHTML = "<strong>CI/CD Print Mode (<code>-p</code>):</strong> Ran non-interactively in fresh session, emitted valid JSON matching <code>--json-schema</code>, and exited cleanly.";
+        takeaway.innerHTML = "<strong>Memory Rule:</strong> Always pass <code>-p</code> (<code>--print</code>) + <code>--output-format json</code> in CI/CD pipelines.";
+      }
+    }
+
+    /* =========================================================================
+       LAB 5: JSON SCHEMA & VALIDATION RETRY
+       ========================================================================= */
+    function runLab5(mode) {
+      const jsonCard = document.getElementById("l5-json-card");
+      const valCard = document.getElementById("l5-val-card");
+      const jsonOut = document.getElementById("l5-json-output");
+      const valOut = document.getElementById("l5-val-output");
+
+      jsonCard.classList.remove("active-green", "active-red");
+      valCard.classList.remove("active-green", "active-red");
+
+      if (mode === "trap") {
+        jsonCard.classList.add("active-red");
+        valCard.classList.add("active-red");
+        jsonOut.textContent = `{
+  "po_number": "PO-0000", // HALLUCINATED!
+  "calculated_subtotal": 1200,
+  "stated_total": 1250
+}`;
+        valOut.innerHTML = `<strong class="text-coral-700">✕ Failed & Corrupt:</strong><br/>1. Non-nullable schema forced fake <code>"PO-0000"</code>.<br/>2. Blind retry without error feedback repeated <code>1200 != 1250</code>.`;
+      } else {
+        jsonCard.classList.add("active-green");
+        valCard.classList.add("active-green");
+        jsonOut.textContent = `{
+  "po_number": null, // HONEST NULL!
+  "calculated_subtotal": 1200,
+  "port_tax": 50,
+  "stated_total": 1250
+}`;
+        valOut.innerHTML = `<strong class="text-forest-800">✓ Passed on Error-Guided Retry:</strong><br/>1. Nullable <code>["string","null"]</code> output clean <code>null</code>.<br/>2. Validator fed back <em>"1200 != 1250; check tax"</em> → Claude found $50 Port Tax!`;
+      }
+    }
+
+    /* =========================================================================
+       LAB 6: CONTEXT ATTENTION & ESCALATION ROUTER
+       ========================================================================= */
+    function setLab6Context(mode) {
+      const mid = document.getElementById("l6-middle-box");
+      if (mode === "bloated") {
+        mid.className = "p-3 rounded-xl bg-coral-100 border border-red-300 text-red-950 font-semibold flex justify-between";
+        mid.innerHTML = "<span>MIDDLE (Lost in the Middle): Turn 2 Customer ID buried under 40-field raw JSON</span><span>52% Recall (Risk!)</span>";
+      } else {
+        mid.className = "p-3 rounded-xl bg-forest-100 border-2 border-forest-700 text-forest-950 font-bold flex justify-between";
+        mid.innerHTML = "<span>PINNED CASE FACTS AT TOP + 5-Field Trimmed JSON</span><span>99% Recall!</span>";
+      }
+    }
+
+    function testEscalation(type) {
+      const box = document.getElementById("l6-esc-result");
+      if (type === "angry") {
+        box.innerHTML = `
+          <div class="font-extrabold text-forest-800">✓ Decision: Resolve Autonomously (Do NOT Escalate on Tone Alone)</div>
+          <p class="text-slate-700 mt-1">Customer sentiment/anger is an unreliable escalation proxy. Acknowledge frustration politely, call <code>lookup_order</code>, and give the tracking link.</p>
+        `;
+      } else if (type === "human") {
+        box.innerHTML = `
+          <div class="font-extrabold text-amberflag-700">🚨 Decision: Escalate Immediately + Structured Handoff</div>
+          <p class="text-slate-700 mt-1">Explicit human requests must be honored immediately. Call <code>escalate_to_human</code> with Customer ID, root cause, and next action (human agents lack the chat transcript).</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="font-extrabold text-forest-800">❓ Decision: Ask Clarifying Question (Never Guess)</div>
+          <p class="text-slate-700 mt-1">When <code>get_customer</code> returns 3 matches for "Alex Rivera", ask for their email or order ID before sharing any account info.</p>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

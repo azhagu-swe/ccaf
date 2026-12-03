@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCAR-F Master Practical Exam Guide (v1.1) | Document 1</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mintbg: '#F4F8F5',
+            forest: {
+              950: '#0D2E10',
+              900: '#144518',
+              800: '#1B5E20',
+              700: '#2E7D32',
+              600: '#388E3C',
+              500: '#43A047',
+              100: '#E8F5E9',
+              50: '#F1F8F2',
+            },
+            codeslate: '#132218',
+            coral: {
+              700: '#C62828',
+              100: '#FFEBEE',
+            },
+            amberflag: {
+              700: '#EF6C00',
+              100: '#FFF3E0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F8F5;
+      color: #1E293B;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Inline Code Pills */
+    p code, li code, td code, th code, span code {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #E8F5E9;
+      color: #1B5E20;
+      padding: 0.12rem 0.4rem;
+      border-radius: 0.375rem;
+      font-size: 0.86em;
+      font-weight: 600;
+      border: 1px solid #C8E6C9;
+    }
+
+    /* Dark Forest-Slate Code Blocks (#132218) */
+    .code-block-wrapper {
+      background-color: #132218;
+      border-radius: 1rem;
+      border: 1px solid #24402D;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(19, 34, 24, 0.12);
+    }
+
+    .code-block-header {
+      background-color: #1A2F21;
+      border-bottom: 1px solid #284732;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    pre.forest-code {
+      background-color: #132218;
+      color: #E2F1E7;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    .tok-kw { color: #7DD3FC; font-weight: 600; }
+    .tok-str { color: #86EFAC; }
+    .tok-fn { color: #FDE047; }
+    .tok-com { color: #94A3B8; font-style: italic; }
+    .tok-num { color: #FCA5A5; }
+
+    /* Interactive 3D Memory Flip Cards */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+      min-height: 185px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 185px;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(27, 94, 32, 0.06);
+    }
+
+    .flip-card-front {
+      background-color: #FFFFFF;
+      border: 1.5px solid #C8E6C9;
+    }
+
+    .flip-card-front:hover {
+      border-color: #43A047;
+      box-shadow: 0 6px 16px rgba(46, 125, 50, 0.12);
+    }
+
+    .flip-card-back {
+      background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+      color: #FFFFFF;
+      transform: rotateY(180deg);
+      border: 1.5px solid #1B5E20;
+    }
+
+    /* Active Sidebar Nav Item */
+    .nav-link.active {
+      background-color: #E8F5E9;
+      color: #1B5E20;
+      font-weight: 700;
+      border-left: 4px solid #43A047;
+    }
+
+    /* Search Highlight */
+    .search-hidden {
+      display: none !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E8F5E9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #81C784;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #43A047;
+    }
+
+    /* =======================================================================
+       PRINT / SAVE AS PDF STYLESHEET
+       ======================================================================= */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 11pt;
+      }
+      #leftSidebar,
+      #mobileTopBar,
+      #mobileDrawerBackdrop,
+      .no-print,
+      .copy-code-btn {
+        display: none !important;
+      }
+      #mainContentArea {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      section, article, .print-card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      /* Unfold Flip Cards so both Front and Back print cleanly */
+      .flip-card {
+        perspective: none !important;
+        min-height: auto !important;
+      }
+      .flip-card-inner {
+        transform: none !important;
+        min-height: auto !important;
+        display: block !important;
+      }
+      .flip-card-front,
+      .flip-card-back {
+        position: static !important;
+        transform: none !important;
+        backface-visibility: visible !important;
+        height: auto !important;
+        margin-bottom: 0.4rem;
+      }
+      .flip-card-back {
+        background: #E8F5E9 !important;
+        color: #1B5E20 !important;
+        border: 1px solid #2E7D32 !important;
+      }
+      /* Show BOTH Trap and Fix panels in print mode */
+      .trap-panel,
+      .fix-panel {
+        display: block !important;
+        margin-bottom: 0.75rem !important;
+      }
+      .accordion-body {
+        display: block !important;
+      }
+      pre.forest-code {
+        background-color: #F8FAFC !important;
+        color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
+        white-space: pre-wrap !important;
+      }
+      .tok-kw { color: #0369A1 !important; }
+      .tok-str { color: #15803D !important; }
+      .tok-fn { color: #B45309 !important; }
+      .tok-com { color: #475569 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-forest-100 selection:text-forest-900">
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE TOP HEADER BAR (VISIBLE ON < LG SCREENS)                       -->
+  <!-- ===================================================================== -->
+  <div id="mobileTopBar" class="lg:hidden sticky top-0 z-40 bg-forest-800 text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2.5">
+      <button onclick="toggleMobileSidebar()" aria-label="Open Navigation" class="p-2 rounded-xl bg-forest-700 hover:bg-forest-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div>
+        <div class="font-extrabold text-sm leading-tight">CCAR-F Master Exam Guide</div>
+        <div class="text-[11px] text-emerald-200">Document 1 · Version 1.1</div>
+      </div>
+    </div>
+    <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-white text-forest-800 text-xs font-extrabold shadow-xs">
+      Print / PDF
+    </button>
+  </div>
+
+  <!-- Mobile Backdrop -->
+  <div id="mobileDrawerBackdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 z-40 bg-slate-900/50 lg:hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY LEFT-HAND NAVIGATION SIDEBAR                                   -->
+  <!-- ===================================================================== -->
+  <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-80 shrink-0 bg-forest-900 text-white flex flex-col border-r border-forest-950 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-xl lg:shadow-none">
+
+    <!-- Sidebar Header -->
+    <div class="p-5 bg-forest-950/60 border-b border-emerald-800/60">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-forest-700 text-emerald-100 border border-emerald-400/30">
+          DOCUMENT 1 · MASTER GUIDE
+        </span>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-emerald-200 hover:text-white text-sm font-bold px-2">✕</button>
+      </div>
+      <h1 class="text-lg font-extrabold tracking-tight mt-2.5 leading-snug">
+        Claude Certified Architect – Foundations
+      </h1>
+      <p class="text-xs text-emerald-200/90 mt-0.5">CCAR-F v1.1 · Practical Field Manual</p>
+
+      <!-- Live Keyword Search Filter -->
+      <div class="mt-4 relative">
+        <input
+          id="sidebarSearchInput"
+          type="text"
+          oninput="filterGuideContent(this.value)"
+          placeholder="Search tasks, hooks, MCP, -p..."
+          class="w-full pl-9 pr-14 py-2 rounded-xl bg-forest-950 text-white placeholder-emerald-300/60 text-xs border border-emerald-700 focus:outline-none focus:ring-2 focus:ring-forest-500"
+        />
+        <svg class="w-4 h-4 text-emerald-300/70 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <button id="clearSearchBtn" onclick="clearGuideSearch()" class="hidden absolute right-2.5 top-2 text-[11px] font-bold text-emerald-200 hover:text-white bg-forest-800 px-1.5 py-0.5 rounded">
+          Clear
+        </button>
+      </div>
+      <div id="searchMatchStatus" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-200">
+        Showing matching sections
+      </div>
+    </div>
+
+    <!-- Scrollable Table of Contents -->
+    <nav id="sidebarNav" class="flex-grow overflow-y-auto p-3.5 space-y-1 text-xs">
+      <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300/80">Front-Matter & Strategy</div>
+      <a href="#sec-blueprint" onclick="closeMobileOnNav()" class="nav-link block px-3 py-2 rounded-lg text-emerald-50 hover:bg-forest-800 transition">
+        1. Official Exam Blueprint (v1.1)
+      </a>
+      <a href="#sec-roadmap" onclick="closeMobileOnNav()" class="nav-link block px-3 py-2 rounded-lg text-emerald-50 hover:bg-forest-800 transition">
+        2. 2-Document Study System
+      </a>
+      <a href="#sec-weights" onclick="closeMobileOnNav()" class="nav-link block px-3 py-2 rounded-lg text-emerald-50 hover:bg-forest-800 transition">
+        3. Domain Weights & 6 Scenarios
+      </a>
+
+      <div class="pt-3 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300/80">5 Core Exam Modules (All Tasks)</div>
+      <a href="#mod-1" onclick="closeMobileOnNav()" class="nav-link block px-3 py-2 rounded-lg text-emerald-50 hover:bg-forest-800 transition">
+        <div class="flex items-center justify-between">
+          <span>Module 1: Agentic Architecture</span>
+          <span class="px-1.5 py-0.5 rounded bg-forest-800 text-emerald-200 text-[10px] font-extrabold">27%</span>
+        </div>
+        <div class="text-[11px] opacity-75 mt-0.5">Tasks 1.1 – 1.7 · Loops, Subagents, Hooks</div>
+      </a>
+
+      <a href="#mod-2" onclick="closeMobileOnNav()" class="nav-link block px-3 py-2 rounded-lg text-emerald-50 hover:bg-forest-800 transition">
+        <div class="flex items-center justify-between">
+          <span>Module 2: Tool Design & MCP</span>
+          <span class="px-1.5 py-0.5 rounded bg-forest-800 text-emerald-200 text-[10px] font-extrabold">18%</span>
+        </div>
+        <div class="text-[11px] opacity-75 mt-0.5">Tasks 2.1 – 2.5 · Errors, .mcp.json, Tools</div>
+      </a>
+
+      <a href="#mod-3" onclick="closeMobileOnNav()" class="nav-link block px-3 py-2 rounded-lg text-emerald-50 hover:bg-forest-800 transition">
+        <div class="flex items-center justify-between">
+          <span>Module 3: Claude Code & CI/CD</span>
+          <span class="px-1.5 py-0.5 rounded bg-forest-800 text-emerald-200 text-[10px] font-extrabold">20%</span>
+        </div>
+        <div class="text-[11px] opacity-75 mt-0.5">Tasks 3.1 – 3.6 · CLAUDE.md, Skills, -p</div>
+      </a>
+
+      <a href="#mod-4" onclick="closeMobileOnNav()" class="nav-link block px-3 py-2 rounded-lg text-emerald-50 hover:bg-forest-800 transition">
+        <div class="flex items-center justify-between">
+          <span>Module 4: Prompts & JSON Output</span>
+          <span class="px-1.5 py-0.5 rounded bg-forest-800 text-emerald-200 text-[10px] font-extrabold">20%</span>
+        </div>
+        <div class="text-[11px] opacity-75 mt-0.5">Tasks 4.1 – 4.6 · Schemas, Batches, Review</div>
+      </a>
+
+      <a href="#mod-5" onclick="closeMobileOnNav()" class="nav-link block px-3 py-2 rounded-lg text-emerald-50 hover:bg-forest-800 transition">
+        <div class="flex items-center justify-between">
+          <span>Module 5: Context & Reliability</span>
+          <span class="px-1.5 py-0.5 rounded bg-forest-800 text-emerald-200 text-[10px] font-extrabold">15%</span>
+        </div>
+        <div class="text-[11px] opacity-75 mt-0.5">Tasks 5.1 – 5.6 · Case Facts, Escalation</div>
+      </a>
+    </nav>
+
+    <!-- Sidebar Footer Actions -->
+    <div class="p-4 bg-forest-950/70 border-t border-emerald-800/60 space-y-2">
+      <button onclick="window.print()" class="w-full py-2.5 px-3 rounded-xl bg-forest-500 hover:bg-forest-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print / Save as PDF</span>
+      </button>
+      <button onclick="flipAllCardsInDoc()" class="w-full py-2 px-3 rounded-xl bg-forest-800 hover:bg-forest-700 text-emerald-100 text-[11px] font-bold border border-emerald-700/60 transition">
+        Flip All Memory Cards ↻
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT AREA                                                     -->
+  <!-- ===================================================================== -->
+  <main id="mainContentArea" class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-10">
+
+    <!-- =================================================================== -->
+    <!-- FRONT-MATTER 1: EXECUTIVE OVERVIEW & OFFICIAL EXAM BLUEPRINT        -->
+    <!-- =================================================================== -->
+    <section id="sec-blueprint" class="searchable-block bg-white rounded-3xl border border-emerald-200 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-forest-900 via-forest-800 to-forest-700 text-white p-6 sm:p-8">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/15 text-emerald-100 border border-white/25">
+            ANTHROPIC CERTIFICATION PROGRAM · CCAR-F v1.1
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-950/60 text-emerald-200">
+            Plain-English Edition
+          </span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+          Master Practical Exam Guide: Claude Certified Architect – Foundations
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-emerald-50/95 leading-relaxed max-w-3xl">
+          Everything you need to pass the <strong>CCAR-F (Version 1.1)</strong> exam—written in clear, everyday English with hands-on code labs, memory shortcuts, and real production trade-offs across <strong>Claude Code</strong>, the <strong>Claude Agent SDK</strong>, the <strong>Claude API</strong>, and <strong>MCP</strong>.
+        </p>
+      </div>
+
+      <!-- Official Exam Facts Grid -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-forest-900 mb-3">1. Official Exam Blueprint At-a-Glance</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="p-4 rounded-2xl bg-forest-50 border border-emerald-200">
+              <div class="text-xs font-bold text-forest-700 uppercase">Questions</div>
+              <div class="text-2xl font-extrabold text-forest-900 mt-0.5">60 Items</div>
+              <p class="text-xs text-slate-600 mt-1">Multiple-choice & multiple-response</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-forest-50 border border-emerald-200">
+              <div class="text-xs font-bold text-forest-700 uppercase">Scenarios</div>
+              <div class="text-2xl font-extrabold text-forest-900 mt-0.5">4 of 6</div>
+              <p class="text-xs text-slate-600 mt-1">Picked at random on exam day</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-forest-50 border border-emerald-200">
+              <div class="text-xs font-bold text-forest-700 uppercase">Time Limit</div>
+              <div class="text-2xl font-extrabold text-forest-900 mt-0.5">120 Mins</div>
+              <p class="text-xs text-slate-600 mt-1">Average 2 minutes per question</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-forest-100 border-2 border-forest-700">
+              <div class="text-xs font-bold text-forest-800 uppercase">Passing Score</div>
+              <div class="text-2xl font-extrabold text-forest-900 mt-0.5">720 / 1000</div>
+              <p class="text-xs text-forest-800 font-semibold mt-1">72% scaled score required</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 uppercase">Exam Fee</div>
+              <div class="text-xl font-extrabold text-slate-900 mt-0.5">$125 USD</div>
+              <p class="text-xs text-slate-500 mt-1">Standard registration fee</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 uppercase">Validity</div>
+              <div class="text-xl font-extrabold text-slate-900 mt-0.5">12 Months</div>
+              <p class="text-xs text-slate-500 mt-1">From date credential awarded</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 uppercase">Delivery</div>
+              <div class="text-xl font-extrabold text-slate-900 mt-0.5">Pearson VUE</div>
+              <p class="text-xs text-slate-500 mt-1">Online proctored or test center</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 uppercase">Score Report</div>
+              <div class="text-xl font-extrabold text-slate-900 mt-0.5">Immediate</div>
+              <p class="text-xs text-slate-500 mt-1">Pass/fail + % score by domain</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ideal Candidate Profile Box -->
+        <div class="p-5 rounded-2xl bg-forest-50/80 border border-emerald-200 space-y-2">
+          <h4 class="text-sm font-extrabold text-forest-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-forest-700"></span>
+            Ideal Candidate Profile (What Anthropic Tests)
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            The exam is built for a <strong>Solutions Architect or AI Engineer</strong> with <strong>6+ months of hands-on experience</strong> building production systems with Claude. You are NOT tested on trivia or memorizing obscure flags—you are tested on <strong>architectural judgment and trade-offs</strong>: knowing when to use a deterministic hook instead of a prompt, how to isolate subagent context, how to prevent JSON hallucinations, and when an agent must escalate to a human.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FRONT-MATTER 2: HOW TO USE THIS 2-DOCUMENT STUDY SYSTEM             -->
+    <!-- =================================================================== -->
+    <section id="sec-roadmap" class="searchable-block bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Your Complete Prep Workflow</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900 mt-0.5">2. How to Use This 2-Document Study System</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-forest-100 text-forest-800 text-xs font-bold border border-emerald-200">
+          Document 1 + Document 2 Paired System
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Step 1 -->
+        <div class="p-5 rounded-2xl bg-forest-50 border border-emerald-200 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-forest-800 text-white text-xs font-extrabold mb-3">STEP 1 · THIS GUIDE (DOC 1)</span>
+            <h3 class="font-extrabold text-base text-forest-900 mb-1.5">Learn & Memorize Rules</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Read Modules 1–5 in simple English. Run the copy-pasteable code labs, flip every <strong>Memory Card</strong>, and lock in the green <strong>1-Line Memory Rules</strong>.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-emerald-200 text-xs font-bold text-forest-800">
+            Goal: Understand "Why" each pattern wins.
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="p-5 rounded-2xl bg-white border-2 border-emerald-300 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-forest-700 text-white text-xs font-extrabold mb-3">STEP 2 · DOC 2 LEARNING MODE</span>
+            <h3 class="font-extrabold text-base text-forest-900 mb-1.5">Fast Pattern Recognition</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Open <code>Document_2_CCAR_Practice_Engine.html</code> in <strong>Learning Mode</strong>. It is untimed and shows <strong>ONLY the correct answer</strong> when you miss a question—zero long essays—so your brain spots the winning pattern fast.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-forest-800">
+            Goal: Build speed & visual recall.
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="p-5 rounded-2xl bg-white border-2 border-forest-800 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-forest-900 text-white text-xs font-extrabold mb-3">STEP 3 · DOC 2 EXAM MODE</span>
+            <h3 class="font-extrabold text-base text-forest-900 mb-1.5">120-Minute Real Simulation</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Take <strong>Strict Exam Mode</strong> in Document 2 (120-minute countdown, zero mid-test hints). At the end, inspect your <strong>720+ Scaled Score</strong>, <strong>Domain Bars</strong>, and full <strong>Error Trap Explanations</strong>.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-forest-800">
+            Goal: Consistently score 800+ before test day.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FRONT-MATTER 3: VISUAL DOMAIN WEIGHTS & 6 SCENARIOS EXPLORER        -->
+    <!-- =================================================================== -->
+    <section id="sec-weights" class="searchable-block bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-7">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Where Your Points Come From</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900 mt-0.5">3. Domain Weighting Chart & 6 Official Scenarios</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Notice that <strong>Module 1 (27%)</strong>, <strong>Module 3 (20%)</strong>, and <strong>Module 4 (20%)</strong> make up <strong>67%</strong> of your total exam score.
+        </p>
+      </div>
+
+      <!-- CSS Horizontal Bar Chart -->
+      <div class="p-5 rounded-2xl bg-forest-50/70 border border-emerald-200 space-y-4">
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-bold text-forest-950">
+            <span>Domain 1: Agentic Architecture & Orchestration (~16 Questions)</span>
+            <span class="text-forest-800 font-extrabold">27%</span>
+          </div>
+          <div class="w-full bg-emerald-100 h-4 rounded-full overflow-hidden">
+            <div class="bg-forest-800 h-full rounded-full" style="width: 27%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-bold text-forest-950">
+            <span>Domain 2: Tool Design & MCP Integration (~11 Questions)</span>
+            <span class="text-forest-800 font-extrabold">18%</span>
+          </div>
+          <div class="w-full bg-emerald-100 h-4 rounded-full overflow-hidden">
+            <div class="bg-forest-600 h-full rounded-full" style="width: 18%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-bold text-forest-950">
+            <span>Domain 3: Claude Code Configuration & Workflows (~12 Questions)</span>
+            <span class="text-forest-800 font-extrabold">20%</span>
+          </div>
+          <div class="w-full bg-emerald-100 h-4 rounded-full overflow-hidden">
+            <div class="bg-forest-700 h-full rounded-full" style="width: 20%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-bold text-forest-950">
+            <span>Domain 4: Prompt Engineering & Structured Output (~12 Questions)</span>
+            <span class="text-forest-800 font-extrabold">20%</span>
+          </div>
+          <div class="w-full bg-emerald-100 h-4 rounded-full overflow-hidden">
+            <div class="bg-forest-700 h-full rounded-full" style="width: 20%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-bold text-forest-950">
+            <span>Domain 5: Context Management & Reliability (~9 Questions)</span>
+            <span class="text-forest-800 font-extrabold">15%</span>
+          </div>
+          <div class="w-full bg-emerald-100 h-4 rounded-full overflow-hidden">
+            <div class="bg-forest-500 h-full rounded-full" style="width: 15%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Official Scenarios Interactive Accordion -->
+      <div>
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900 mb-3">
+          The 6 Official Exam Scenarios (Click Any Scenario to Inspect)
+        </h3>
+        <div id="scenariosAccordionContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Populated cleanly via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 1: AGENTIC ARCHITECTURE & ORCHESTRATION (27% — TASKS 1.1–1.7)-->
+    <!-- =================================================================== -->
+    <section id="mod-1" class="searchable-block bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-7">
+      <!-- Module Header -->
+      <div class="border-b border-emerald-100 pb-5">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-800 text-white">MODULE 1 · 27% OF EXAM</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800">Task Statements 1.1 – 1.7</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900">Agentic Architecture & Orchestration</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">How to build reliable autonomous loops, coordinate subagents safely, and enforce strict business rules with hooks.</p>
+      </div>
+
+      <!-- 1-Line Green Memory Rule -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-forest-100 border-l-4 border-forest-800 flex items-start gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-forest-800 text-white text-xs font-extrabold shrink-0">1-LINE MEMORY RULE</span>
+        <p class="text-xs sm:text-sm font-bold text-forest-950 leading-relaxed">
+          "Hooks = 100% Guarantee, Prompts = Maybe. Loop while <code>stop_reason === 'tool_use'</code>, stop on <code>'end_turn'</code>, and remember subagents have amnesia."
+        </p>
+      </div>
+
+      <!-- Plain-English Core Concept -->
+      <div class="space-y-2">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Plain-English Core Concept</h3>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          An <strong>agentic system</strong> lets Claude decide which tools to call step by step until a goal is finished. Instead of hardcoding a rigid if/else flowchart, you give Claude tools and let it reason. However, because LLMs are probabilistic, you must wrap critical guardrails (like identity checks or $500 refund limits) in <strong>deterministic code hooks</strong>, and pass context explicitly whenever a Coordinator spawns subagents.
+        </p>
+      </div>
+
+      <!-- All 7 Task Statements Breakdown -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">All Task Statements in Domain 1 (1.1 – 1.7)</h3>
+
+        <div class="grid grid-cols-1 gap-3">
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 1.1: Design and implement agentic loops for autonomous task execution</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Send messages to Claude and inspect <code>response.stop_reason</code>. If <code>stop_reason === "tool_use"</code>, execute every requested tool, append the <code>tool_result</code> blocks to the <code>messages</code> array, and call Claude again. Terminate the loop <strong>only</strong> when <code>stop_reason === "end_turn"</code>. Never check for phrases like "I am done" or rely on arbitrary iteration caps as your main stopping rule.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 1.2: Orchestrate multi-agent systems with coordinator-subagent patterns</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Use a <strong>hub-and-spoke topology</strong>: all subagents report back to a central <strong>Coordinator</strong> rather than chatting peer-to-peer. This gives you central observability, error handling, and loop prevention. The Coordinator inspects query complexity dynamically—invoking only needed subagents rather than forcing every simple lookup through a heavy 4-agent pipeline—and runs iterative refinement loops if synthesis reveals gaps.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 1.3: Configure subagent invocation, context passing, and spawning</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Subagents run in <strong>isolated context windows</strong> and do NOT see the Coordinator's chat history. To allow spawning, the Coordinator's <code>allowedTools</code> MUST include <code>"Task"</code>. Always paste complete prior findings and structured metadata (source URLs, page numbers) directly into the subagent's prompt. Emit <strong>multiple <code>Task</code> tool calls in one Coordinator response</strong> to run independent subagents in parallel.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 1.4: Implement multi-step workflows with enforcement and handoff patterns</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              When compliance is mandatory (e.g., verifying customer ID via <code>get_customer</code> before calling <code>process_refund</code>), system prompt instructions alone still have a non-zero failure rate. Enforce ordering with <strong>programmatic prerequisite gates</strong>. For multi-part tickets, decompose items and investigate them in parallel. When escalating to humans (who cannot see the AI transcript), pass a <strong>structured handoff summary</strong> (Customer ID, root cause, refund amount, recommended action).
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 1.5: Apply Agent SDK hooks for deterministic behavior</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Use <strong><code>PostToolUse</code> hooks</strong> to normalize messy tool outputs (converting Unix epoch timestamps to ISO-8601 dates or mapping numeric status codes) before Claude sees them. Use <strong><code>PreToolUse</code> / outgoing tool-call interception hooks</strong> to enforce hard business rules—such as blocking <code>process_refund</code> when <code>amount > 500</code> and redirecting to human escalation.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 1.6: Design task decomposition strategies for complex workflows</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Choose <strong>fixed sequential pipelines (prompt chaining)</strong> when a workflow has predictable stages (such as per-file code review followed by a cross-file integration pass). Choose <strong>dynamic adaptive decomposition</strong> when subtasks depend on what is discovered at runtime (such as investigating an unfamiliar legacy codebase or open-ended research).
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 1.7: Manage agent state and multi-turn sessions</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Resume an ongoing session with <code>--resume &lt;session-name&gt;</code> when continuing the same work. Use <code>fork_session</code> to test two divergent approaches from a shared baseline without corrupting the original state. When starting a new phase after old tool outputs become stale, start a <strong>fresh session with a compact structured summary</strong> rather than dragging stale logs forward.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hands-On Practical Walkthrough -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Hands-On Practical Walkthrough: Agentic Loop + Deterministic Hooks (Python)</h3>
+        <p class="text-xs sm:text-sm text-slate-700">
+          This mini-lab shows the exact exam-tested pattern: a deterministic prerequisite + $500 cap hook paired with a clean <code>stop_reason</code> loop.
+        </p>
+
+        <div class="code-block-wrapper">
+          <div class="code-block-header">
+            <span class="text-xs font-mono font-bold text-emerald-300">support_agent_loop.py · Python (Claude Agent SDK Pattern)</span>
+            <button onclick="copyCodeSnippet(this)" class="copy-code-btn px-3 py-1 rounded-lg bg-forest-700 hover:bg-forest-500 text-white text-xs font-bold transition">
+              Copy Code
+            </button>
+          </div>
+          <pre class="forest-code"><code><span class="tok-com"># 1. Deterministic PreToolUse Gate (100% Guarantee — Never Rely on Prompt Alone)</span>
+<span class="tok-kw">def</span> <span class="tok-fn">pre_tool_use_hook</span>(tool_name: str, tool_input: dict, session_state: dict):
+    <span class="tok-kw">if</span> tool_name == <span class="tok-str">"process_refund"</span>:
+        <span class="tok-kw">if not</span> session_state.get(<span class="tok-str">"customer_verified"</span>):
+            <span class="tok-kw">return</span> {<span class="tok-str">"blocked"</span>: <span class="tok-kw">True</span>, <span class="tok-str">"reason"</span>: <span class="tok-str">"Call get_customer first to verify identity."</span>}
+        <span class="tok-kw">if</span> tool_input.get(<span class="tok-str">"amount"</span>, <span class="tok-num">0</span>) &gt; <span class="tok-num">500</span>:
+            <span class="tok-kw">return</span> {<span class="tok-str">"blocked"</span>: <span class="tok-kw">True</span>, <span class="tok-str">"reason"</span>: <span class="tok-str">"Refund exceeds $500 limit. Call escalate_to_human."</span>}
+    <span class="tok-kw">return</span> {<span class="tok-str">"blocked"</span>: <span class="tok-kw">False</span>}
+
+<span class="tok-com"># 2. Core Agentic Loop — Driven Strictly by stop_reason</span>
+<span class="tok-kw">def</span> <span class="tok-fn">run_agent</span>(client, messages, tools, session_state):
+    <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+        response = client.messages.create(
+            model=<span class="tok-str">"claude-sonnet-4-6"</span>,
+            max_tokens=<span class="tok-num">1024</span>,
+            tools=tools,
+            messages=messages
+        )
+        messages.append({<span class="tok-str">"role"</span>: <span class="tok-str">"assistant"</span>, <span class="tok-str">"content"</span>: response.content})
+
+        <span class="tok-com"># Stop ONLY when Claude signals end_turn</span>
+        <span class="tok-kw">if</span> response.stop_reason == <span class="tok-str">"end_turn"</span>:
+            <span class="tok-kw">return</span> response.content
+
+        <span class="tok-com"># Execute all requested tool_use blocks and return tool_results</span>
+        <span class="tok-kw">if</span> response.stop_reason == <span class="tok-str">"tool_use"</span>:
+            tool_results = []
+            <span class="tok-kw">for</span> block <span class="tok-kw">in</span> response.content:
+                <span class="tok-kw">if</span> block.type == <span class="tok-str">"tool_use"</span>:
+                    gate = pre_tool_use_hook(block.name, block.input, session_state)
+                    result = gate <span class="tok-kw">if</span> gate[<span class="tok-str">"blocked"</span>] <span class="tok-kw">else</span> execute_mcp_tool(block.name, block.input)
+                    tool_results.append({
+                        <span class="tok-str">"type"</span>: <span class="tok-str">"tool_result"</span>,
+                        <span class="tok-str">"tool_use_id"</span>: block.id,
+                        <span class="tok-str">"content"</span>: str(result)
+                    })
+            messages.append({<span class="tok-str">"role"</span>: <span class="tok-str">"user"</span>, <span class="tok-str">"content"</span>: tool_results})</code></pre>
+        </div>
+      </div>
+
+      <!-- Architectural Decision Matrix -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Architectural Decision Matrix</h3>
+        <div class="overflow-x-auto rounded-2xl border border-emerald-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest-800 text-white">
+                <th class="p-3.5 font-bold">Requirement / Problem</th>
+                <th class="p-3.5 font-bold">Winning Pattern</th>
+                <th class="p-3.5 font-bold">Why Not the Alternative?</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-emerald-100 bg-white">
+              <tr>
+                <td class="p-3.5 font-semibold text-slate-900">Hard financial cap ($500) or mandatory ID check</td>
+                <td class="p-3.5 text-forest-800 font-bold"><code>PreToolUse</code> Hook / Prerequisite Gate</td>
+                <td class="p-3.5 text-slate-600">System prompts are probabilistic and can fail under tricky user wording.</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold text-slate-900">Messy Unix timestamps vs. ISO dates from 2 MCP tools</td>
+                <td class="p-3.5 text-forest-800 font-bold"><code>PostToolUse</code> Normalization Hook</td>
+                <td class="p-3.5 text-slate-600">LLMs make arithmetic errors converting epoch seconds mentally.</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold text-slate-900">Researching 4 independent competitors fast</td>
+                <td class="p-3.5 text-forest-800 font-bold">Multiple <code>Task</code> tool calls in 1 turn</td>
+                <td class="p-3.5 text-slate-600">Sequential turns multiply wall-clock latency by 4x.</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold text-slate-900">Testing 2 risky refactor paths from one baseline</td>
+                <td class="p-3.5 text-forest-800 font-bold"><code>fork_session</code> branching</td>
+                <td class="p-3.5 text-slate-600">Linear chats mix conflicting edits into one polluted context window.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Memory Flip-Cards -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Module 1 Memory Flip-Cards (Click to Test Recall)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 1.1 · SUBAGENTS</span>
+                <p class="font-bold text-sm text-slate-900">Why did ReportWriterAgent miss facts found earlier by WebSearchAgent?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Subagents have isolated context ("amnesia"). The Coordinator must explicitly paste prior findings + metadata into the Task prompt.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 1.2 · COORDINATOR CONFIG</span>
+                <p class="font-bold text-sm text-slate-900">What single string MUST be inside a Coordinator's <code>allowedTools</code> to spawn subagents?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold"><code>"Task"</code> — Without <code>"Task"</code> in <code>allowedTools</code>, the Coordinator cannot invoke any subagent.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 1.3 · ESCALATION HANDOFF</span>
+                <p class="font-bold text-sm text-slate-900">Why must an escalation tool receive a structured summary instead of "see chat above"?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Human agents in escalation queues do NOT have access to the AI conversation transcript. Pass Customer ID, root cause, and next action.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Exam Trap vs Winning Fix Tabs -->
+      <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
+        <div class="flex border-b border-emerald-200 bg-white no-print">
+          <button onclick="switchTrapTab('m1', 'trap')" id="m1-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
+            ❌ Bad Architecture (Exam Trap)
+          </button>
+          <button onclick="switchTrapTab('m1', 'fix')" id="m1-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
+            ✅ Passing Architecture (Winning Fix)
+          </button>
+        </div>
+
+        <div id="m1-trap-panel" class="trap-panel p-5 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Prompt-Only Refund Rules & Text-Matching Loop Exit</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>What goes wrong:</strong> A developer writes <em>"NEVER issue refunds above $500 and say DONE when finished"</em> in the system prompt, then stops the loop whenever <code>"DONE"</code> appears in Claude's text. In production, a persuasive user tricks Claude into approving a $750 refund, or Claude writes <em>"I am NOT DONE yet"</em> and terminates the loop early!
+          </p>
+        </div>
+
+        <div id="m1-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: PreToolUse Hook Enforcement + stop_reason Loop Control</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>Why it passes:</strong> Inspect <code>response.stop_reason === "end_turn"</code> to exit the loop reliably, and attach a deterministic <code>PreToolUse</code> hook that inspects <code>process_refund</code> arguments in code—blocking any amount &gt; $500 with 100% certainty and routing to <code>escalate_to_human</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 2: TOOL DESIGN & MCP INTEGRATION (18% — TASKS 2.1–2.5)       -->
+    <!-- =================================================================== -->
+    <section id="mod-2" class="searchable-block bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-7">
+      <div class="border-b border-emerald-100 pb-5">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-800 text-white">MODULE 2 · 18% OF EXAM</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800">Task Statements 2.1 – 2.5</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900">Tool Design & MCP Integration</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">How to craft crystal-clear MCP tools, return smart structured errors, scope tool counts, and pick built-in tools.</p>
+      </div>
+
+      <!-- 1-Line Green Memory Rule -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-forest-100 border-l-4 border-forest-800 flex items-start gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-forest-800 text-white text-xs font-extrabold shrink-0">1-LINE MEMORY RULE</span>
+        <p class="text-xs sm:text-sm font-bold text-forest-950 leading-relaxed">
+          "4–5 sharp tools beat 18 confusing tools. Return structured <code>isError: true</code> recovery hints, and use <code>Grep</code>/<code>Glob</code> instead of slow <code>Bash</code> searches."
+        </p>
+      </div>
+
+      <!-- Plain-English Core Concept -->
+      <div class="space-y-2">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Plain-English Core Concept</h3>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Claude picks and calls tools by reading their <strong>descriptions and JSON schemas</strong>. When two tools have vague, overlapping names (like <code>fetch_data</code> vs. <code>query_records</code>), Claude picks the wrong one. When an MCP server crashes with a raw stack trace instead of a structured error, Claude loops blindly. Good tool architecture means <strong>clear boundaries, 4–5 focused tools per agent, structured errors, and read-only MCP Resources</strong>.
+        </p>
+      </div>
+
+      <!-- All 5 Task Statements Breakdown -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">All Task Statements in Domain 2 (2.1 – 2.5)</h3>
+        <div class="grid grid-cols-1 gap-3">
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 2.1: Design tools with clear boundaries and descriptions</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Write detailed tool descriptions specifying <strong>exact input formats</strong> (e.g., <code>ORD-XXXXX</code>), edge cases, and explicit boundaries ("Use <code>lookup_order</code> for shipment status; use <code>get_customer</code> only for profile/ID verification"). Split generic mega-tools into cohesive, purpose-specific tools and use JSON Schema <code>enum</code> constraints on fixed categories.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 2.2: Implement structured error responses for MCP tools</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Return MCP errors with <code>isError: true</code> and structured metadata: <code>errorCategory</code> (<code>transient</code>, <code>validation</code>, <code>business</code>, <code>permission</code>), an <code>isRetryable</code> boolean, and a human/LLM-readable fix hint. Crucially, distinguish <strong>access/permission failures</strong> (<code>isError: true</code>) from <strong>valid empty search results</strong> (<code>isError: false, results: []</code>).
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 2.3: Distribute tools appropriately across agents and configure tool choice</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Give each agent only <strong>4–5 role-specific tools</strong> rather than 18+ overlapping tools that bloat tokens and cause mis-selection. Master <code>tool_choice</code>: <code>{"type": "auto"}</code> (default), <code>{"type": "any"}</code> (must call a tool), and forced <code>{"type": "tool", "name": "get_customer"}</code> (forces a specific tool on Turn 1—remember to reset to <code>"auto"</code> on Turn 2+ so Claude can finish!).
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 2.4: Integrate MCP servers into Claude Code and agent workflows</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Check <code>.mcp.json</code> into Git for shared team MCP servers using <code>${ENV_VAR}</code> expansion for API keys (never commit raw secrets!). Use personal <code>~/.claude.json</code> for local developer-only servers. Expose static reference catalogs, schemas, and policy docs as <strong>MCP Resources</strong> instead of exploratory tools.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 2.5: Select and apply built-in tools effectively</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Use <strong><code>Grep</code></strong> to search text/code inside files and <strong><code>Glob</code></strong> to find files by path/name pattern (never slow <code>Bash</code> find/grep commands). Use <strong><code>Edit</code></strong> for targeted changes with unique anchor text, and fall back to <strong><code>Read</code> + <code>Write</code></strong> for full-file rewrites or when <code>Edit</code> lacks unique anchor lines. Reserve <strong><code>Bash</code></strong> for running tests, builds, and git commands.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hands-On Practical Walkthrough -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Hands-On Practical Walkthrough: Structured MCP Error & .mcp.json</h3>
+        <div class="code-block-wrapper">
+          <div class="code-block-header">
+            <span class="text-xs font-mono font-bold text-emerald-300">mcp_server_and_config.json · Structured Error + Env Expansion</span>
+            <button onclick="copyCodeSnippet(this)" class="copy-code-btn px-3 py-1 rounded-lg bg-forest-700 hover:bg-forest-500 text-white text-xs font-bold transition">
+              Copy Code
+            </button>
+          </div>
+          <pre class="forest-code"><code><span class="tok-com">// 1. Project-scoped .mcp.json (Safe to commit to Git via ${ENV_VAR})</span>
+{
+  <span class="tok-str">"mcpServers"</span>: {
+    <span class="tok-str">"orders-db"</span>: {
+      <span class="tok-str">"command"</span>: <span class="tok-str">"node"</span>,
+      <span class="tok-str">"args"</span>: [<span class="tok-str">"./mcp/orders-server.js"</span>],
+      <span class="tok-str">"env"</span>: {
+        <span class="tok-str">"ORDERS_API_KEY"</span>: <span class="tok-str">"${ORDERS_API_KEY}"</span>
+      }
+    }
+  }
+}
+
+<span class="tok-com">// 2. Structured MCP Tool Error Payload (Teaches Claude How to Recover)</span>
+{
+  <span class="tok-str">"isError"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-str">"content"</span>: [{
+    <span class="tok-str">"type"</span>: <span class="tok-str">"text"</span>,
+    <span class="tok-str">"text"</span>: <span class="tok-str">"{\"errorCategory\":\"validation\",\"isRetryable\":false,\"message\":\"Invalid order_id '991'. Must match ORD-XXXXX. Ask customer for full ID.\"}"</span>
+  }]
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- Architectural Decision Matrix -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Architectural Decision Matrix</h3>
+        <div class="overflow-x-auto rounded-2xl border border-emerald-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest-800 text-white">
+                <th class="p-3.5 font-bold">Use Case</th>
+                <th class="p-3.5 font-bold">Correct Tool / Feature</th>
+                <th class="p-3.5 font-bold">Key Exam Rule</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-emerald-100 bg-white">
+              <tr>
+                <td class="p-3.5 font-semibold">Search for function name across 500 files</td>
+                <td class="p-3.5 text-forest-800 font-bold"><code>Grep</code></td>
+                <td class="p-3.5 text-slate-600">Searches file contents quickly; never use <code>Bash</code> grep.</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold">Find all <code>*.test.tsx</code> file paths</td>
+                <td class="p-3.5 text-forest-800 font-bold"><code>Glob</code></td>
+                <td class="p-3.5 text-slate-600">Matches file paths/names cleanly without shell overhead.</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold">Expose static Return Policy PDF / API Catalog</td>
+                <td class="p-3.5 text-forest-800 font-bold">MCP Resource</td>
+                <td class="p-3.5 text-slate-600">Read-only reference data; saves exploratory tool calls.</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold">Force lookup on Turn 1, then normal chat</td>
+                <td class="p-3.5 text-forest-800 font-bold">Forced tool → <code>"auto"</code></td>
+                <td class="p-3.5 text-slate-600">Keeping <code>"any"</code> forever prevents Claude from outputting text!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Memory Flip-Cards -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Module 2 Memory Flip-Cards (Click to Test Recall)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 2.1 · EMPTY VS ERROR</span>
+                <p class="font-bold text-sm text-slate-900">A search query finds 0 matching orders, while another fails due to a 403 permission error. How must their MCP responses differ?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">0 matches = valid result (<code>isError: false</code>, empty array). 403 denied = failure (<code>isError: true, errorCategory: "permission"</code>).</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 2.2 · EDIT FALLBACK</span>
+                <p class="font-bold text-sm text-slate-900">When should Claude Code fall back from <code>Edit</code> to <code>Read</code> + <code>Write</code>?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">When the file has repeated identical blocks lacking unique anchor text for <code>Edit</code>, or when rewriting an entire file.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 2.3 · MCP SECRETS</span>
+                <p class="font-bold text-sm text-slate-900">How do you share <code>.mcp.json</code> in Git without leaking database passwords?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Use environment variable expansion syntax like <code>"${DB_PASSWORD}"</code> inside <code>.mcp.json</code>.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Exam Trap vs Winning Fix Tabs -->
+      <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
+        <div class="flex border-b border-emerald-200 bg-white no-print">
+          <button onclick="switchTrapTab('m2', 'trap')" id="m2-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
+            ❌ Bad Architecture (Exam Trap)
+          </button>
+          <button onclick="switchTrapTab('m2', 'fix')" id="m2-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
+            ✅ Passing Architecture (Winning Fix)
+          </button>
+        </div>
+
+        <div id="m2-trap-panel" class="trap-panel p-5 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Exposing 20 Granular Tools & Returning Generic "Error 500" Strings</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>What goes wrong:</strong> A team gives one agent 20 micro-tools (<code>get_user_name</code>, <code>get_user_zip</code>, etc.) and returns plain <code>"Error"</code> when an ID is malformed. Claude wastes thousands of input tokens reading overlapping schemas, picks the wrong tool, and retries the exact same invalid ID 5 times in a row.
+          </p>
+        </div>
+
+        <div id="m2-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: 4–5 Cohesive Tools + Structured Error Categories</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>Why it passes:</strong> Group cohesive fields into 4–5 distinct tools with clear descriptions, and return <code>isError: true</code> with <code>errorCategory: "validation"</code> and <code>isRetryable: false</code> so Claude immediately asks the user for valid input instead of retrying blindly.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 3: CLAUDE CODE CONFIGURATION & WORKFLOWS (20% — TASKS 3.1–3.6)-->
+    <!-- =================================================================== -->
+    <section id="mod-3" class="searchable-block bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-7">
+      <div class="border-b border-emerald-100 pb-5">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-800 text-white">MODULE 3 · 20% OF EXAM</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800">Task Statements 3.1 – 3.6</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900">Claude Code Configuration & Workflows</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">How to organize CLAUDE.md hierarchies, path-scoped rules, forked Skills, Plan Mode, and headless CI/CD pipelines.</p>
+      </div>
+
+      <!-- 1-Line Green Memory Rule -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-forest-100 border-l-4 border-forest-800 flex items-start gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-forest-800 text-white text-xs font-extrabold shrink-0">1-LINE MEMORY RULE</span>
+        <p class="text-xs sm:text-sm font-bold text-forest-950 leading-relaxed">
+          "<code>-p</code> = Print & Exit for CI/CD. Put file-type rules in <code>.claude/rules/</code> with <code>paths:</code> globs, and set <code>context: fork</code> on noisy Skills."
+        </p>
+      </div>
+
+      <!-- Plain-English Core Concept -->
+      <div class="space-y-2">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Plain-English Core Concept</h3>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Claude Code scales from a solo terminal assistant to an enterprise engineering standard through layered configuration files. Instead of stuffing 1,000 lines of instructions into one prompt, you split instructions by <strong>scope</strong>: personal preferences in <code>~/.claude/</code>, team rules in repo-committed <code>CLAUDE.md</code>, conditional file rules in <code>.claude/rules/</code>, and repeatable workflows in <code>.claude/skills/</code>.
+        </p>
+      </div>
+
+      <!-- All 6 Task Statements Breakdown -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">All Task Statements in Domain 3 (3.1 – 3.6)</h3>
+        <div class="grid grid-cols-1 gap-3">
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 3.1: Configure CLAUDE.md files with hierarchy, inheritance, and enterprise scoping</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              <strong>Hierarchy:</strong> Enterprise managed policy → Project root <code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code> (checked into Git for all teammates) → Subdirectory <code>CLAUDE.md</code> (loaded on-demand when working in that folder) → Personal <code>~/.claude/CLAUDE.md</code> (never shared in Git). Use <code>@docs/style.md</code> import syntax to keep <code>CLAUDE.md</code> modular, and inspect loaded instructions with <code>/memory</code>.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 3.2: Create and configure custom slash commands and skills</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Store team slash commands in <code>.claude/commands/</code> and personal ones in <code>~/.claude/commands/</code>. Package rich workflows as <strong>Agent Skills</strong> in <code>.claude/skills/&lt;name&gt;/SKILL.md</code> with YAML frontmatter: <code>context: fork</code> (runs in an isolated subagent so verbose audit logs don't pollute your main session), <code>allowed-tools</code> (e.g., read-only <code>['Read', 'Grep', 'Glob']</code>), and <code>argument-hint</code>.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 3.3: Apply path-specific rules to conditionally load instructions</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              When rules apply to specific file types spread across many directories (such as all React tests <code>**/*.test.tsx</code> or API handlers <code>src/api/**/*.ts</code>), place markdown files in <code>.claude/rules/</code> with YAML frontmatter <code>paths: ["**/*.test.tsx"]</code>. They load automatically only when matching files are touched.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 3.4: Determine when to use Plan Mode versus direct execution</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Use <strong>Plan Mode</strong> (safe read-only exploration) for large multi-file migrations, architectural refactors, or unfamiliar legacy systems where you must align on trade-offs before editing code. Use <strong>Direct Execution</strong> for clear, well-scoped single-file fixes. Pair with the <code>Explore</code> subagent for deep codebase discovery without filling main context.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 3.5: Apply iterative refinement techniques for progressive improvement</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Provide <strong>2–3 concrete input/output examples</strong> instead of abstract prose. Use <strong>test-driven iteration</strong> (write failing tests first, iterate until green). Use the <strong>interview pattern</strong> when requirements have unstated trade-offs (caching TTL, invalidation) so Claude asks clarifying questions before coding. Batch interacting issues into one coherent pass rather than conflicting sequential patches.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 3.6: Integrate Claude Code into automated CI/CD pipelines</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Run Claude Code non-interactively in CI/CD with <code>claude -p "..."</code> (<code>--print</code>). Combine with <code>--output-format json</code> and <code>--json-schema</code> so CI scripts can parse structured PR review results reliably. Always run reviews in a <strong>separate, independent session</strong> from the code-generation session.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hands-On Practical Walkthrough -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Hands-On Practical Walkthrough: Path-Scoped Rule, Forked Skill & CI Command</h3>
+        <div class="code-block-wrapper">
+          <div class="code-block-header">
+            <span class="text-xs font-mono font-bold text-emerald-300">.claude/rules/tests.md · SKILL.md · GitHub Actions CLI</span>
+            <button onclick="copyCodeSnippet(this)" class="copy-code-btn px-3 py-1 rounded-lg bg-forest-700 hover:bg-forest-500 text-white text-xs font-bold transition">
+              Copy Code
+            </button>
+          </div>
+          <pre class="forest-code"><code><span class="tok-com"># 1. .claude/rules/testing-standards.md (Loads ONLY when editing test files)</span>
+---
+<span class="tok-fn">paths</span>:
+  - <span class="tok-str">"**/*.test.tsx"</span>
+  - <span class="tok-str">"tests/**/*.py"</span>
+---
+Always mock external HTTP calls and assert error edge cases.
+
+<span class="tok-com"># 2. .claude/skills/security-audit/SKILL.md (Isolated context + Read-Only)</span>
+---
+<span class="tok-fn">name</span>: security-audit
+<span class="tok-fn">description</span>: Audit modified files for auth and injection flaws
+<span class="tok-fn">context</span>: fork
+<span class="tok-fn">allowed-tools</span>: [<span class="tok-str">"Read"</span>, <span class="tok-str">"Grep"</span>, <span class="tok-str">"Glob"</span>]
+<span class="tok-fn">argument-hint</span>: <span class="tok-str">"[directory-or-pr-diff]"</span>
+---
+Inspect $ARGUMENTS for SQL injection, missing auth checks, and hardcoded secrets.
+
+<span class="tok-com"># 3. Headless CI/CD Pull Request Check (Non-Interactive JSON Output)</span>
+claude -p <span class="tok-str">"Review git diff origin/main for confirmed security or logic bugs."</span> \
+  --output-format json \
+  --json-schema <span class="tok-str">'{"type":"object","properties":{"blockMerge":{"type":"boolean"},"findings":{"type":"array"}},"required":["blockMerge","findings"]}'</span></code></pre>
+        </div>
+      </div>
+
+      <!-- Architectural Decision Matrix -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Architectural Decision Matrix</h3>
+        <div class="overflow-x-auto rounded-2xl border border-emerald-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest-800 text-white">
+                <th class="p-3.5 font-bold">Configuration Need</th>
+                <th class="p-3.5 font-bold">Where It Belongs</th>
+                <th class="p-3.5 font-bold">Shared in Git?</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-emerald-100 bg-white">
+              <tr>
+                <td class="p-3.5 font-semibold">Team build/test commands & repo architecture</td>
+                <td class="p-3.5 text-forest-800 font-bold">Root <code>CLAUDE.md</code></td>
+                <td class="p-3.5 text-forest-700 font-bold">Yes (Team-wide)</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold">Personal editor shortcuts & tone preferences</td>
+                <td class="p-3.5 text-forest-800 font-bold"><code>~/.claude/CLAUDE.md</code></td>
+                <td class="p-3.5 text-slate-600">No (Personal only)</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold">Rules for all <code>*.test.tsx</code> files across 20 folders</td>
+                <td class="p-3.5 text-forest-800 font-bold"><code>.claude/rules/*.md</code> with <code>paths:</code></td>
+                <td class="p-3.5 text-forest-700 font-bold">Yes (Conditional load)</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold">Heavy multi-file audit that produces noisy logs</td>
+                <td class="p-3.5 text-forest-800 font-bold"><code>SKILL.md</code> with <code>context: fork</code></td>
+                <td class="p-3.5 text-forest-700 font-bold">Yes (Isolated subagent)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Memory Flip-Cards -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Module 3 Memory Flip-Cards (Click to Test Recall)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 3.1 · CI/CD CLI</span>
+                <p class="font-bold text-sm text-slate-900">What happens in GitHub Actions if you run <code>claude "Review PR"</code> WITHOUT <code>-p</code>?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Claude Code opens an interactive TUI and hangs waiting for terminal input until the CI job times out! Always pass <code>-p</code>.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 3.2 · PLAN VS DIRECT</span>
+                <p class="font-bold text-sm text-slate-900">You need to migrate 40 services to a new OAuth library across 150 files. Which mode first?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold"><strong>Plan Mode</strong> first to map call sites and approve trade-offs safely, then switch to <strong>Direct Execution</strong> to apply edits.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 3.3 · MODULAR DOCS</span>
+                <p class="font-bold text-sm text-slate-900">How do you include <code>docs/api-rules.md</code> inside <code>CLAUDE.md</code> without copy-pasting 300 lines?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Use the <code>@docs/api-rules.md</code> import syntax inside <code>CLAUDE.md</code>.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Exam Trap vs Winning Fix Tabs -->
+      <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
+        <div class="flex border-b border-emerald-200 bg-white no-print">
+          <button onclick="switchTrapTab('m3', 'trap')" id="m3-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
+            ❌ Bad Architecture (Exam Trap)
+          </button>
+          <button onclick="switchTrapTab('m3', 'fix')" id="m3-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
+            ✅ Passing Architecture (Winning Fix)
+          </button>
+        </div>
+
+        <div id="m3-trap-panel" class="trap-panel p-5 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Putting Team Standards in ~/.claude/CLAUDE.md & Bloating Root CLAUDE.md</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>What goes wrong:</strong> A tech lead puts team testing rules in their personal <code>~/.claude/CLAUDE.md</code> (so new hires and CI runners never see them), or pastes 800 lines of frontend, SQL, and Python rules into root <code>CLAUDE.md</code>—wasting tokens on every single turn regardless of which file is edited.
+          </p>
+        </div>
+
+        <div id="m3-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: Repo Root CLAUDE.md + Conditional .claude/rules/ with paths: Globs</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>Why it passes:</strong> Keep global repo commands in root <code>CLAUDE.md</code> (committed to Git) and move language/file-specific rules into <code>.claude/rules/</code> with YAML <code>paths:</code> globs so they load only when relevant files are touched.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 4: PROMPT ENGINEERING & STRUCTURED OUTPUT (20% — TASKS 4.1–4.6)-->
+    <!-- =================================================================== -->
+    <section id="mod-4" class="searchable-block bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-7">
+      <div class="border-b border-emerald-100 pb-5">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-800 text-white">MODULE 4 · 20% OF EXAM</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800">Task Statements 4.1 – 4.6</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900">Prompt Engineering & Structured Output</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">How to eliminate false positives, enforce strict JSON schemas without hallucinations, run validation loops, and save 50% with Batches.</p>
+      </div>
+
+      <!-- 1-Line Green Memory Rule -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-forest-100 border-l-4 border-forest-800 flex items-start gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-forest-800 text-white text-xs font-extrabold shrink-0">1-LINE MEMORY RULE</span>
+        <p class="text-xs sm:text-sm font-bold text-forest-950 leading-relaxed">
+          "Strict JSON Schema stops syntax errors, nullable fields stop made-up guesses, validation retries fix extraction math, and Message Batches save 50% on async jobs."
+        </p>
+      </div>
+
+      <!-- Plain-English Core Concept -->
+      <div class="space-y-2">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Plain-English Core Concept</h3>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          In production, prompts are not creative writing—they are <strong>engineering contracts</strong>. Using <code>tool_use</code> with JSON Schema guarantees valid JSON syntax, but Claude can still make <strong>semantic mistakes</strong> (like inventing a fake PO number if the schema forbids <code>null</code>). Combining nullable fields, few-shot examples, self-correction fields, and fresh-instance code reviews produces reliable enterprise pipelines.
+        </p>
+      </div>
+
+      <!-- All 6 Task Statements Breakdown -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">All Task Statements in Domain 4 (4.1 – 4.6)</h3>
+        <div class="grid grid-cols-1 gap-3">
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 4.1: Design prompts with explicit criteria to improve precision and reduce false positives</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Vague instructions like <em>"be conservative"</em> or <em>"list any potential issues"</em> still flood PRs with nitpicks and erode developer trust. Instead, define <strong>explicit categorical severity criteria</strong> (report ONLY confirmed bugs, security flaws, or data-loss risks), explicitly exclude style/formatting nitpicks, and show concrete examples of what to flag vs. ignore.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 4.2: Apply few-shot prompting to improve consistency and quality</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Provide <strong>2–4 targeted input/output examples</strong> demonstrating ambiguous edge cases (such as EU vs. US date formats or unusual invoice layouts). Concrete examples dramatically reduce extraction variance and hallucinations compared to long abstract prose rules.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 4.3: Enforce structured output using tool use and JSON schemas</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              <code>tool_use</code> with JSON Schema guarantees <strong>syntactically valid JSON</strong> (no markdown backticks or missing braces), though semantic errors still require validation. Always make absent/optional fields <strong>nullable</strong> (<code>["string", "null"]</code>) so Claude returns <code>null</code> instead of fabricating fake values. For closed enums, include <code>"other"</code> paired with an optional <code>other_detail</code> string.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 4.4: Implement validation, retry, and feedback loops for extraction quality</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              When Pydantic or business validation fails, send the <strong>original document + failed JSON + exact field-level error</strong> back to Claude so it can self-correct. Know the limit: retries fix misreads or math mismatches, but <strong>cannot fix information genuinely missing from the source document</strong>. Include self-correction schema fields like <code>source_quote</code> (before the extracted value), <code>calculated_total</code> vs. <code>stated_total</code>, and <code>detected_pattern</code>.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 4.5: Design efficient batch processing strategies</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Use the <strong>Message Batches API</strong> for asynchronous, high-volume workloads (e.g., overnight processing of 50,000 invoices) to get <strong>50% cost savings</strong> within a 24-hour window. <strong>Crucial trade-offs:</strong> No real-time latency SLA (never use for live user-facing workflows!) and no multi-turn tool calling inside a batch item. Tag each item with a unique <code>custom_id</code> to correlate out-of-order results and resubmit only failed items.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 4.6: Design multi-instance and multi-pass review architectures</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Never ask the same Claude session that just generated code to grade its own work—it suffers from <strong>generator confirmation bias</strong>. Spin up a <strong>separate, fresh Claude instance</strong> with clean context to review the diff. On large multi-file PRs, use a <strong>multi-pass review</strong>: per-file passes for local bugs + a cross-file integration pass for API/type contract mismatches.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hands-On Practical Walkthrough -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Hands-On Practical Walkthrough: Anti-Hallucination Extraction Schema (JSON Schema)</h3>
+        <div class="code-block-wrapper">
+          <div class="code-block-header">
+            <span class="text-xs font-mono font-bold text-emerald-300">invoice_extraction_schema.json · Nullable + Source Quote + Self-Check</span>
+            <button onclick="copyCodeSnippet(this)" class="copy-code-btn px-3 py-1 rounded-lg bg-forest-700 hover:bg-forest-500 text-white text-xs font-bold transition">
+              Copy Code
+            </button>
+          </div>
+          <pre class="forest-code"><code>{
+  <span class="tok-str">"name"</span>: <span class="tok-str">"record_invoice"</span>,
+  <span class="tok-str">"description"</span>: <span class="tok-str">"Extract verified invoice fields. Return null if a field is absent."</span>,
+  <span class="tok-str">"input_schema"</span>: {
+    <span class="tok-str">"type"</span>: <span class="tok-str">"object"</span>,
+    <span class="tok-str">"properties"</span>: {
+      <span class="tok-str">"source_quote"</span>: { <span class="tok-str">"type"</span>: <span class="tok-str">"string"</span>, <span class="tok-str">"description"</span>: <span class="tok-str">"Exact verbatim text showing payment terms"</span> },
+      <span class="tok-str">"po_number"</span>: { <span class="tok-str">"type"</span>: [<span class="tok-str">"string"</span>, <span class="tok-str">"null"</span>], <span class="tok-str">"description"</span>: <span class="tok-str">"Null if no PO number exists"</span> },
+      <span class="tok-str">"fee_category"</span>: { <span class="tok-str">"type"</span>: <span class="tok-str">"string"</span>, <span class="tok-str">"enum"</span>: [<span class="tok-str">"freight"</span>, <span class="tok-str">"customs"</span>, <span class="tok-str">"storage"</span>, <span class="tok-str">"other"</span>] },
+      <span class="tok-str">"other_detail"</span>: { <span class="tok-str">"type"</span>: [<span class="tok-str">"string"</span>, <span class="tok-str">"null"</span>], <span class="tok-str">"description"</span>: <span class="tok-str">"Required when fee_category is 'other'"</span> },
+      <span class="tok-str">"calculated_subtotal"</span>: { <span class="tok-str">"type"</span>: <span class="tok-str">"number"</span> },
+      <span class="tok-str">"stated_total"</span>: { <span class="tok-str">"type"</span>: <span class="tok-str">"number"</span> }
+    },
+    <span class="tok-str">"required"</span>: [<span class="tok-str">"source_quote"</span>, <span class="tok-str">"po_number"</span>, <span class="tok-str">"fee_category"</span>, <span class="tok-str">"calculated_subtotal"</span>, <span class="tok-str">"stated_total"</span>]
+  }
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- Architectural Decision Matrix -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Architectural Decision Matrix</h3>
+        <div class="overflow-x-auto rounded-2xl border border-emerald-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest-800 text-white">
+                <th class="p-3.5 font-bold">Workload Type</th>
+                <th class="p-3.5 font-bold">Synchronous Messages API</th>
+                <th class="p-3.5 font-bold">Message Batches API</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-emerald-100 bg-white">
+              <tr>
+                <td class="p-3.5 font-semibold">Overnight 50,000 PDF archive extraction</td>
+                <td class="p-3.5 text-slate-600">2x cost + rate limit pressure</td>
+                <td class="p-3.5 text-forest-800 font-bold">Winner (50% savings, 24h window)</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold">Warehouse loading-dock scan (3-second SLA)</td>
+                <td class="p-3.5 text-forest-800 font-bold">Winner (Real-time response)</td>
+                <td class="p-3.5 text-coral-700 font-bold">Wrong (No real-time latency SLA)</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold">Multi-turn interactive agent calling MCP tools</td>
+                <td class="p-3.5 text-forest-800 font-bold">Winner (Full tool_use loop)</td>
+                <td class="p-3.5 text-coral-700 font-bold">Wrong (No multi-turn tool loops)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Memory Flip-Cards -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Module 4 Memory Flip-Cards (Click to Test Recall)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 4.1 · NULLABLE SCHEMAS</span>
+                <p class="font-bold text-sm text-slate-900">Why does Claude invent fake PO numbers like <code>"PO-0000"</code> when a PDF has no PO number?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Because <code>po_number</code> was defined as a non-nullable <code>"string"</code>! Make it <code>["string", "null"]</code> so Claude can return <code>null</code>.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 4.2 · BATCH CORRELATION</span>
+                <p class="font-bold text-sm text-slate-900">Message Batches return results out of order. How do you match each JSON back to its PDF?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Assign a unique <code>custom_id</code> (such as the invoice filename or database ID) to every request in the batch.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 4.3 · CODE SELF-REVIEW</span>
+                <p class="font-bold text-sm text-slate-900">Why shouldn't the same Claude session that wrote a feature review its own code?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Generator bias! A fresh, separate Claude instance without the generator's reasoning history catches far more bugs.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Exam Trap vs Winning Fix Tabs -->
+      <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
+        <div class="flex border-b border-emerald-200 bg-white no-print">
+          <button onclick="switchTrapTab('m4', 'trap')" id="m4-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
+            ❌ Bad Architecture (Exam Trap)
+          </button>
+          <button onclick="switchTrapTab('m4', 'fix')" id="m4-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
+            ✅ Passing Architecture (Winning Fix)
+          </button>
+        </div>
+
+        <div id="m4-trap-panel" class="trap-panel p-5 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Blind Retry Loops & Non-Nullable Required Fields</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>What goes wrong:</strong> When JSON extraction fails a tax-total check, the pipeline resends the exact same prompt with zero error explanation—or keeps retrying 5 times when the PDF simply omitted the tax line. Claude repeats the exact same hallucination every time.
+          </p>
+        </div>
+
+        <div id="m4-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: Error-Guided Validation Retry + Nullable Schema Fields</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>Why it passes:</strong> Make optional fields nullable (<code>["number", "null"]</code>) and pass the <strong>original document + failed JSON + exact validation error message</strong> back to Claude on retry so it pinpoints and fixes the specific discrepancy.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 5: CONTEXT MANAGEMENT & RELIABILITY (15% — TASKS 5.1–5.6)    -->
+    <!-- =================================================================== -->
+    <section id="mod-5" class="searchable-block bg-white rounded-3xl border border-emerald-200 p-6 sm:p-8 shadow-sm space-y-7">
+      <div class="border-b border-emerald-100 pb-5">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-800 text-white">MODULE 5 · 15% OF EXAM</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800">Task Statements 5.1 – 5.6</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900">Context Management & Reliability</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">How to prevent "lost in the middle" amnesia, escalate safely, propagate structured errors, and explore massive codebases.</p>
+      </div>
+
+      <!-- 1-Line Green Memory Rule -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-forest-100 border-l-4 border-forest-800 flex items-start gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-forest-800 text-white text-xs font-extrabold shrink-0">1-LINE MEMORY RULE</span>
+        <p class="text-xs sm:text-sm font-bold text-forest-950 leading-relaxed">
+          "Pin critical 'Case Facts' at the top, trim 40-field tool blobs, escalate on policy gaps or explicit human requests (never sentiment), and use scratchpads + <code>/compact</code> on huge repos."
+        </p>
+      </div>
+
+      <!-- Plain-English Core Concept -->
+      <div class="space-y-2">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Plain-English Core Concept</h3>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Even with a large context window, dumping 40-field raw JSON payloads and 30 turns of chat history causes <strong>"lost in the middle"</strong> attention drops and <strong>context rot</strong>. Reliable production agents keep context crisp by trimming verbose tool responses, pinning verified facts at the top, propagating structured errors across subagents, and knowing the exact boundary between autonomous action and human escalation.
+        </p>
+      </div>
+
+      <!-- All 6 Task Statements Breakdown -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">All Task Statements in Domain 5 (5.1 – 5.6)</h3>
+        <div class="grid grid-cols-1 gap-3">
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 5.1: Prevent context loss and "lost in the middle" degradation</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Models pay strongest attention to the <strong>beginning and end</strong> of a prompt while facts buried in the middle fade. Extract critical transactional facts—such as <strong>Customer ID, verified email, dollar amounts, and dates</strong>—into a persistent <strong>"Case Facts" block</strong> pinned at the top of the context outside rolling conversation summaries.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 5.2: Trim verbose tool outputs and preserve provenance metadata</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              If an MCP database tool returns 40 internal columns per order when the agent only needs 5 (order ID, status, date, total, items), strip the unused 35 fields before adding to context. In multi-source research, bind every extracted fact to structured <strong>provenance metadata</strong> (<code>source_url</code>, <code>doc_title</code>, <code>page_number</code>) so citations never detach during summarization.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 5.3: Design clear escalation triggers and human-in-the-loop workflows</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Escalate to a human immediately when: (1) the user <strong>explicitly requests a human</strong>, (2) the request hits a <strong>policy gap or legal exception</strong>, or (3) the agent hits <strong>repeated unrecoverable tool failures</strong>. Always attach a structured handoff summary because human queues lack the AI chat transcript.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 5.4: Resolve ambiguity and avoid unreliable escalation proxies</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              When <code>get_customer</code> returns <strong>multiple matching accounts</strong> (e.g., two customers named "Alex Rivera"), ask the user a clarifying question (email or order ID) instead of guessing. <strong>Exam Trap Alert:</strong> Never use customer frustration/sentiment alone or LLM self-reported confidence scores ("I am 85% sure") as primary escalation triggers—both are poorly calibrated!
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 5.5: Propagate structured errors and partial results across multi-agent systems</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              When one subagent fails or times out, never swallow the error into a silent empty array <code>[]</code> or crash the whole system. Return a <strong>structured error object</strong> to the Coordinator detailing failure type, attempted query, partial results collected so far, and alternative sources—allowing graceful degradation and transparent gap disclosure.
+            </p>
+          </div>
+
+          <div class="searchable-task p-4 rounded-2xl bg-forest-50/60 border border-emerald-200">
+            <div class="font-extrabold text-sm text-forest-900">Task 5.6: Navigate large codebases and long sessions reliably</div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+              Prevent context overflow during multi-hour investigations by: (1) writing persistent findings to a <strong>scratchpad file</strong> (e.g., <code>NOTES.md</code>), (2) delegating noisy file searches to an isolated <strong><code>Explore</code> subagent</strong>, (3) exporting structured <strong>state manifests</strong> for crash recovery/resumption, and (4) running <strong><code>/compact</code></strong> to summarize history cleanly.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hands-On Practical Walkthrough -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Hands-On Practical Walkthrough: Pinned Case Facts + Trimmed Tool Output (TypeScript)</h3>
+        <div class="code-block-wrapper">
+          <div class="code-block-header">
+            <span class="text-xs font-mono font-bold text-emerald-300">context_manager.ts · Pinned Case Facts & Tool Payload Trimming</span>
+            <button onclick="copyCodeSnippet(this)" class="copy-code-btn px-3 py-1 rounded-lg bg-forest-700 hover:bg-forest-500 text-white text-xs font-bold transition">
+              Copy Code
+            </button>
+          </div>
+          <pre class="forest-code"><code><span class="tok-com">// 1. Trim a 40-field raw ERP record down to the 5 fields Claude actually needs</span>
+<span class="tok-kw">function</span> <span class="tok-fn">trimOrderPayload</span>(rawOrder: any) {
+  <span class="tok-kw">return</span> {
+    orderId: rawOrder.id,
+    status: rawOrder.fulfillment_status,
+    orderDateIso: rawOrder.created_at_iso,
+    totalUsd: rawOrder.grand_total_usd,
+    items: rawOrder.line_items.map((i: any) =&gt; ({ sku: i.sku, qty: i.qty }))
+  };
+}
+
+<span class="tok-com">// 2. Pin Verified "Case Facts" at the Top of System Context (Prevents Lost-in-the-Middle)</span>
+<span class="tok-kw">function</span> <span class="tok-fn">buildContextHeader</span>(caseFacts: { customerId: string; verifiedEmail: string; disputedAmount: number }) {
+  <span class="tok-kw">return</span> <span class="tok-str">`&lt;pinned_case_facts&gt;
+Customer ID: ${caseFacts.customerId}
+Verified Email: ${caseFacts.verifiedEmail}
+Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
+&lt;/pinned_case_facts&gt;`</span>;
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- Architectural Decision Matrix -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Architectural Decision Matrix</h3>
+        <div class="overflow-x-auto rounded-2xl border border-emerald-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest-800 text-white">
+                <th class="p-3.5 font-bold">Situation</th>
+                <th class="p-3.5 font-bold">Correct Action</th>
+                <th class="p-3.5 font-bold">Why Other Choices Fail</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-emerald-100 bg-white">
+              <tr>
+                <td class="p-3.5 font-semibold">User says: "Transfer me to a human supervisor right now"</td>
+                <td class="p-3.5 text-forest-800 font-bold">Escalate immediately + structured handoff</td>
+                <td class="p-3.5 text-slate-600">Trying to argue or retain the user violates explicit human-request policy.</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold">User is frustrated ("Ugh, shipping is late!") on a simple $20 tracking query</td>
+                <td class="p-3.5 text-forest-800 font-bold">Acknowledge politely & resolve tracking</td>
+                <td class="p-3.5 text-slate-600">Sentiment alone is a bad escalation proxy when policy & tools can solve it.</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold"><code>get_customer</code> returns 3 accounts for "J. Patel"</td>
+                <td class="p-3.5 text-forest-800 font-bold">Ask clarifying question (email / order #)</td>
+                <td class="p-3.5 text-slate-600">Picking the first match leaks another customer's private data!</td>
+              </tr>
+              <tr class="bg-forest-50/40">
+                <td class="p-3.5 font-semibold">1 of 4 research subagents times out</td>
+                <td class="p-3.5 text-forest-800 font-bold">Propagate structured error + partial report</td>
+                <td class="p-3.5 text-slate-600">Silent <code>[]</code> hides missing coverage; crashing discards 3 valid sources.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Memory Flip-Cards -->
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-forest-900">Module 5 Memory Flip-Cards (Click to Test Recall)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 5.1 · BAD ESCALATION PROXIES</span>
+                <p class="font-bold text-sm text-slate-900">Which two signals should NEVER be used as primary escalation triggers on the exam?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">1) Customer sentiment/anger alone, and 2) LLM self-reported confidence scores ("I am 90% confident"). Both are unreliable proxies.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 5.2 · LOST IN THE MIDDLE</span>
+                <p class="font-bold text-sm text-slate-900">How do you stop verified IDs and dollar amounts from getting forgotten in a 30-turn chat?</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">Extract them into a persistent <strong>"Case Facts" block</strong> pinned at the top of context, and trim verbose 40-field tool outputs.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span class="text-xs font-extrabold text-forest-700">CARD 5.3 · HUGE REPO EXPLORATION</span>
+                <p class="font-bold text-sm text-slate-900">Name 3 tools/techniques for exploring a massive codebase without overflowing context.</p>
+                <span class="text-[11px] font-semibold text-forest-700">Click to flip ↻</span>
+              </div>
+              <div class="flip-card-back">
+                <span class="text-xs font-bold text-emerald-200">ANSWER</span>
+                <p class="text-xs sm:text-sm font-bold">1) Delegate noisy searches to an isolated <code>Explore</code> subagent, 2) save key notes to a scratchpad file, and 3) run <code>/compact</code>.</p>
+                <span class="text-[11px] text-emerald-200">Click to flip back ↻</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Exam Trap vs Winning Fix Tabs -->
+      <div class="rounded-2xl border border-emerald-200 overflow-hidden bg-forest-50/40">
+        <div class="flex border-b border-emerald-200 bg-white no-print">
+          <button onclick="switchTrapTab('m5', 'trap')" id="m5-trap-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition">
+            ❌ Bad Architecture (Exam Trap)
+          </button>
+          <button onclick="switchTrapTab('m5', 'fix')" id="m5-fix-btn" class="flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition">
+            ✅ Passing Architecture (Winning Fix)
+          </button>
+        </div>
+
+        <div id="m5-trap-panel" class="trap-panel p-5 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-coral-700">❌ Trap: Silent Empty Arrays & Guessing Between Multiple Customer Matches</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>What goes wrong:</strong> When a subagent's search API times out, it returns <code>[]</code> so the Coordinator thinks zero results exist—producing a confident report with silent blind spots. Meanwhile, when two customers share a name, the agent guesses the first database row and leaks private order info.
+          </p>
+        </div>
+
+        <div id="m5-fix-panel" class="fix-panel hidden p-5 space-y-2 bg-forest-50">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-forest-800">✅ Fix: Structured Error Propagation & Clarifying Questions on Ambiguity</div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong>Why it passes:</strong> Subagents return structured error objects (failure type, query, partial data) so the Coordinator retries or discloses gaps transparently, and ambiguous customer lookups trigger a polite clarifying question before revealing any account data.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- READY FOR DOCUMENT 2 CALLOUT BANNER                                 -->
+    <!-- =================================================================== -->
+    <section class="bg-gradient-to-r from-forest-900 via-forest-800 to-forest-700 text-white rounded-3xl p-6 sm:p-8 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+      <div class="space-y-1.5">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/15 text-emerald-100">READY FOR NEXT STEP</span>
+        <h3 class="text-xl sm:text-2xl font-extrabold">Mastered Document 1? Launch Document 2!</h3>
+        <p class="text-xs sm:text-sm text-emerald-100 max-w-2xl leading-relaxed">
+          Open <strong><code>Document_2_CCAR_Practice_Engine.html</code></strong> to drill all 60 scenario questions in <strong>Learning Mode</strong> (fast pattern recognition) and then prove your <strong>720+ passing score</strong> in <strong>120-Minute Exam Mode</strong>.
+        </p>
+      </div>
+      <button onclick="window.print()" class="no-print shrink-0 px-5 py-3 rounded-2xl bg-white text-forest-900 hover:bg-forest-100 text-xs sm:text-sm font-extrabold shadow-sm transition">
+        Print / Save Guide as PDF
+      </button>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 pb-6">
+      Document 1: Master Practical Exam Guide · Aligned to <strong>Claude Certified Architect – Foundations (CCAR-F v1.1)</strong>
+    </footer>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: SEARCH FILTER, SCENARIO ACCORDION, TABS, COPY & SCROLLSPY -->
+  <!-- ===================================================================== -->
+  <script>
+    /* 1. Official 6 Scenarios Data */
+    const SCENARIOS_DATA = [
+      {
+        num: 1,
+        title: "Customer Support Resolution Agent",
+        domains: "D1 (Agentic) · D2 (MCP) · D5 (Escalation)",
+        tools: "get_customer, lookup_order, process_refund, escalate_to_human",
+        desc: "Autonomous support agent targeting 80%+ first-contact resolution on returns, billing disputes, and account issues.",
+        watchOut: "Use PreToolUse hooks (not prompts) to enforce ID verification before refunds and block refunds > $500."
+      },
+      {
+        num: 2,
+        title: "Code Generation with Claude Code",
+        domains: "D3 (Claude Code) · D5 (Context)",
+        tools: "CLAUDE.md, Slash Commands, Skills, Plan Mode",
+        desc: "Team-wide Claude Code workflows for feature building, multi-file refactoring, debugging, and documentation.",
+        watchOut: "Use Plan Mode first to map multi-file changes safely before switching to Direct Execution."
+      },
+      {
+        num: 3,
+        title: "Multi-Agent Research System",
+        domains: "D1 (Orchestration) · D2 (MCP) · D5 (Context)",
+        tools: "Coordinator, Task tool, WebSearch, DocAnalysis, Synthesis, ReportWriter",
+        desc: "Hub-and-spoke Coordinator delegating parallel research and producing cited reports without context overflow.",
+        watchOut: "Subagents have isolated context—include 'Task' in allowedTools and pass findings + source URLs explicitly."
+      },
+      {
+        num: 4,
+        title: "Developer Productivity with Claude",
+        domains: "D2 (Built-in Tools) · D3 (Workflows) · D1 (Agents)",
+        tools: "Read, Write, Edit, Grep, Glob, Bash + MCP Servers",
+        desc: "Helping engineers explore unfamiliar legacy codebases, understand architecture, and automate repetitive tasks.",
+        watchOut: "Prefer Grep & Glob over Bash for codebase searches; use Explore subagents to keep main context clean."
+      },
+      {
+        num: 5,
+        title: "Claude Code for Continuous Integration",
+        domains: "D3 (CI/CD) · D4 (Prompt Precision)",
+        tools: "claude -p, --output-format json, --json-schema",
+        desc: "Automated GitHub PR code reviews, test generation, and merge gates with minimal false positives.",
+        watchOut: "Always pass -p (--print) for headless runs and use a fresh Claude instance (not the code generator) for reviews."
+      },
+      {
+        num: 6,
+        title: "Structured Data Extraction",
+        domains: "D4 (Structured Output) · D5 (Reliability)",
+        tools: "tool_use + JSON Schema, Validation Loops, Message Batches API",
+        desc: "Extracting validated JSON from messy invoices and PDFs at scale with graceful edge-case handling.",
+        watchOut: "Make optional fields nullable (['string', 'null']) to prevent hallucinations; use Batches API only for async jobs."
+      }
+    ];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderScenariosAccordion();
+      setupScrollSpy();
+    });
+
+    /* 2. Render Interactive 6 Scenarios Accordion */
+    function renderScenariosAccordion() {
+      const container = document.getElementById("scenariosAccordionContainer");
+      container.innerHTML = SCENARIOS_DATA.map((s) => `
+        <div class="rounded-2xl border border-emerald-200 bg-forest-50/50 overflow-hidden">
+          <button type="button" onclick="toggleScenarioCard(${s.num})" class="w-full text-left p-4 flex items-center justify-between gap-2 hover:bg-forest-100/70 transition">
+            <div>
+              <span class="text-[11px] font-extrabold text-forest-700 uppercase">Scenario ${s.num} · ${s.domains}</span>
+              <h4 class="font-extrabold text-sm sm:text-base text-forest-950 mt-0.5">${s.title}</h4>
+            </div>
+            <span id="scen-chev-${s.num}" class="text-xs font-extrabold text-forest-800 bg-white px-2.5 py-1 rounded-lg border border-emerald-200 shrink-0">
+              Details ▼
+            </span>
+          </button>
+          <div id="scen-body-${s.num}" class="accordion-body hidden px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-700 space-y-2 border-t border-emerald-100 bg-white">
+            <p class="leading-relaxed">${s.desc}</p>
+            <div class="text-xs"><strong class="text-forest-900">Key Tools:</strong> <code>${s.tools}</code></div>
+            <div class="p-2.5 rounded-xl bg-forest-100/80 text-forest-950 text-xs font-semibold">
+              <strong>#1 Exam Watch-Out:</strong> ${s.watchOut}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleScenarioCard(num) {
+      const body = document.getElementById(`scen-body-${num}`);
+      const chev = document.getElementById(`scen-chev-${num}`);
+      if (body.classList.contains("hidden")) {
+        body.classList.remove("hidden");
+        chev.textContent = "Hide ▲";
+      } else {
+        body.classList.add("hidden");
+        chev.textContent = "Details ▼";
+      }
+    }
+
+    /* 3. Live Keyword Search Filter */
+    function filterGuideContent(rawQuery) {
+      const query = rawQuery.trim().toLowerCase();
+      const clearBtn = document.getElementById("clearSearchBtn");
+      const statusEl = document.getElementById("searchMatchStatus");
+      const blocks = document.querySelectorAll(".searchable-block");
+      const tasks = document.querySelectorAll(".searchable-task");
+
+      if (!query) {
+        clearBtn.classList.add("hidden");
+        statusEl.classList.add("hidden");
+        blocks.forEach((b) => b.classList.remove("search-hidden"));
+        tasks.forEach((t) => {
+          t.classList.remove("search-hidden", "ring-2", "ring-forest-500", "bg-forest-100");
+        });
+        return;
+      }
+
+      clearBtn.classList.remove("hidden");
+      statusEl.classList.remove("hidden");
+
+      let visibleSections = 0;
+      blocks.forEach((block) => {
+        const text = block.textContent.toLowerCase();
+        if (text.includes(query)) {
+          block.classList.remove("search-hidden");
+          visibleSections += 1;
+        } else {
+          block.classList.add("search-hidden");
+        }
+      });
+
+      let matchedTasks = 0;
+      tasks.forEach((task) => {
+        const text = task.textContent.toLowerCase();
+        if (text.includes(query)) {
+          task.classList.remove("search-hidden");
+          task.classList.add("ring-2", "ring-forest-500", "bg-forest-100");
+          matchedTasks += 1;
+        } else {
+          task.classList.add("search-hidden");
+          task.classList.remove("ring-2", "ring-forest-500", "bg-forest-100");
+        }
+      });
+
+      statusEl.textContent = `Found ${visibleSections} section(s) & ${matchedTasks} task statement(s)`;
+    }
+
+    function clearGuideSearch() {
+      const input = document.getElementById("sidebarSearchInput");
+      input.value = "";
+      filterGuideContent("");
+      input.focus();
+    }
+
+    /* 4. Interactive Exam Trap vs Winning Fix Tabs */
+    function switchTrapTab(modPrefix, mode) {
+      const trapBtn = document.getElementById(`${modPrefix}-trap-btn`);
+      const fixBtn = document.getElementById(`${modPrefix}-fix-btn`);
+      const trapPanel = document.getElementById(`${modPrefix}-trap-panel`);
+      const fixPanel = document.getElementById(`${modPrefix}-fix-panel`);
+
+      if (mode === "trap") {
+        trapPanel.classList.remove("hidden");
+        fixPanel.classList.add("hidden");
+        trapBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-coral-100 text-coral-700 border-b-2 border-coral-700 transition";
+        fixBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-forest-50 transition";
+      } else {
+        fixPanel.classList.remove("hidden");
+        trapPanel.classList.add("hidden");
+        fixBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold bg-forest-100 text-forest-800 border-b-2 border-forest-700 transition";
+        trapBtn.className = "flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-coral-100/40 transition";
+      }
+    }
+
+    /* 5. Working "Copy Code" Button (Iframe-Safe via execCommand) */
+    function copyCodeSnippet(btnEl) {
+      const wrapper = btnEl.closest(".code-block-wrapper");
+      const codeEl = wrapper ? wrapper.querySelector("pre code") : null;
+      if (!codeEl) return;
+
+      const textToCopy = codeEl.innerText;
+      const textarea = document.createElement("textarea");
+      textarea.value = textToCopy;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        const origLabel = btnEl.textContent;
+        btnEl.textContent = "Copied ✓";
+        btnEl.classList.remove("bg-forest-700");
+        btnEl.classList.add("bg-emerald-500");
+        setTimeout(() => {
+          btnEl.textContent = origLabel;
+          btnEl.classList.add("bg-forest-700");
+          btnEl.classList.remove("bg-emerald-500");
+        }, 1800);
+      } catch (err) {
+        btnEl.textContent = "Select & Ctrl+C";
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    /* 6. Flip All Memory Cards Toggle */
+    let allFlippedState = false;
+    function flipAllCardsInDoc() {
+      allFlippedState = !allFlippedState;
+      document.querySelectorAll(".flip-card").forEach((card) => {
+        if (allFlippedState) {
+          card.classList.add("flipped");
+        } else {
+          card.classList.remove("flipped");
+        }
+      });
+    }
+
+    /* 7. Mobile Sidebar Drawer Controls */
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById("leftSidebar");
+      const backdrop = document.getElementById("mobileDrawerBackdrop");
+      const isClosed = sidebar.classList.contains("-translate-x-full");
+      if (isClosed) {
+        sidebar.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function closeMobileOnNav() {
+      if (window.innerWidth < 1024) {
+        document.getElementById("leftSidebar").classList.add("-translate-x-full");
+        document.getElementById("mobileDrawerBackdrop").classList.add("hidden");
+      }
+    }
+
+    /* 8. Scroll-Spy Highlighting in Left Sidebar */
+    function setupScrollSpy() {
+      const sectionIds = ["sec-blueprint", "sec-roadmap", "sec-weights", "mod-1", "mod-2", "mod-3", "mod-4", "mod-5"];
+      const navLinks = document.querySelectorAll(".nav-link");
+
+      window.addEventListener("scroll", () => {
+        let currentId = sectionIds[0];
+        const scrollPos = window.scrollY + 140;
+
+        sectionIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains("search-hidden") && el.offsetTop <= scrollPos) {
+            currentId = id;
+          }
+        });
+
+        navLinks.forEach((link) => {
+          link.classList.remove("active");
+          if (link.getAttribute("href") === `#${currentId}`) {
+            link.classList.add("active");
+          }
+        });
+      }, { passive: true });
+    }
+  </script>
+</body>
+</html>
