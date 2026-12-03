@@ -11,7 +11,8 @@
     set2: [],
     set3: [],
     set4: [],
-    set5: []
+    set5: [],
+    set6: []
   };
 
   /* --------------------------------------------------------------------------
@@ -1130,10 +1131,11 @@
 
   const SET_META = [
     { key: "set1", title: "Practice Set 1", range: "Questions 1–60", scenarios: "S1 · S3 · S5 · S6" },
-    { key: "set2", title: "Practice Set 2", range: "Questions 61–120", scenarios: "S1 · S2 · S4 · S6 (Template)" },
-    { key: "set3", title: "Practice Set 3", range: "Questions 121–180", scenarios: "S2 · S3 · S5 · S6 (Template)" },
-    { key: "set4", title: "Practice Set 4", range: "Questions 181–240", scenarios: "S1 · S3 · S4 · S5 (Template)" },
-    { key: "set5", title: "Practice Set 5", range: "Questions 241–300", scenarios: "S1 · S2 · S4 · S6 (Template)" }
+    { key: "set2", title: "Practice Set 2", range: "Questions 61–120", scenarios: "All 5 Domains · 12 Easy · 30 Med · 18 Hard" },
+    { key: "set3", title: "Practice Set 3", range: "Questions 121–180", scenarios: "All 5 Domains · 15 Easy · 27 Med · 18 Hard" },
+    { key: "set4", title: "Practice Set 4", range: "Questions 181–240", scenarios: "All 5 Domains · 15 Easy · 27 Med · 18 Hard" },
+    { key: "set5", title: "Practice Set 5", range: "Questions 241–300", scenarios: "All 5 Domains · 15 Easy · 27 Med · 18 Hard" },
+    { key: "set6", title: "Practice Set 6", range: "Questions 301–360", scenarios: "All 5 Domains · 15 Easy · 27 Med · 18 Hard" }
   ];
 
   const appState = {
@@ -1617,8 +1619,8 @@
       <section class="card">
         <div class="warmup-bar">
           <div>
-            <h2 class="section-title">5 Practice Sets Dashboard (300-Question Engine)</h2>
-            <p class="section-sub" style="margin-bottom: 0;">Set 1 includes all 60 detailed questions across 4 scenarios. Sets 2–5 are clean placeholders ready in <code>questions-data.js</code>.</p>
+            <h2 class="section-title">6 Practice Sets Dashboard (360-Question Engine)</h2>
+            <p class="section-sub" style="margin-bottom: 0;">Set 1 covers 4 official scenarios with hints &amp; trap breakdowns; Sets 2–6 add 300 domain-weighted questions across Easy, Medium, and Hard difficulties.</p>
           </div>
           <button class="btn btn-outline" id="clearProgressBtn" type="button">Reset Saved Progress</button>
         </div>
@@ -1780,7 +1782,7 @@
         return prog;
       });
     } else if (ok) {
-      /* Clear missed flag in Set 1..5 if fixed during Missed Drill */
+      /* Clear missed flag in Set 1..6 if fixed during Missed Drill */
       SET_META.forEach(function (meta) {
         const list = QUESTION_BANK[meta.key] || [];
         if (list.some(function (item) { return item.id === q.id; })) {
@@ -1807,7 +1809,7 @@
       return;
     }
     const q = questions[appState.currentIdx];
-    const scenario = SCENARIOS[q.scenarioId];
+    const scenario = q.scenarioId ? SCENARIOS[q.scenarioId] : null;
     const domain = DOMAINS[q.domain];
     const userPicks = appState.learning.answers[q.id] || [];
     const isChecked = !!appState.learning.checked[q.id];
@@ -1819,7 +1821,9 @@
       const doneMark = appState.learning.checked[item.id]
         ? (arraysEqual(appState.learning.answers[item.id] || [], item.correct) ? " ✓" : " ✗")
         : "";
-      return `<option value="${idx}" ${idx === appState.currentIdx ? "selected" : ""}>Q${idx + 1} · ${item.scenarioId} · D${item.domain}${doneMark}</option>`;
+      const scPart = item.scenarioId ? item.scenarioId + " · " : "";
+      const diffPart = item.difficulty ? " · " + item.difficulty : "";
+      return `<option value="${idx}" ${idx === appState.currentIdx ? "selected" : ""}>Q${idx + 1} · ${scPart}D${item.domain}${diffPart}${doneMark}</option>`;
     }).join("");
 
     const optionsHtml = q.options.map(function (optText, idx) {
@@ -1843,9 +1847,10 @@
     let feedbackHtml = "";
     if (isChecked) {
       if (isCorrect) {
+        const okDetail = q.memoryTakeaway || q.explanation || "";
         feedbackHtml = `
           <div class="learning-feedback ok" role="status">
-            <strong>Correct!</strong> ${formatRich(q.memoryTakeaway)}
+            <strong>Correct!</strong> ${formatRich(okDetail)}
           </div>
         `;
       } else {
@@ -1860,21 +1865,40 @@
       }
     }
 
+    const scenarioHtml = scenario
+      ? `<div class="scenario-pinned">
+           <div class="scenario-pinned-head">
+             <h3>Pinned Scenario: ${escapeHtml(scenario.title)}</h3>
+             <span class="pill pill-green">${escapeHtml(scenario.domains)}</span>
+           </div>
+           <p>${formatRich(scenario.context)}</p>
+           <div class="scenario-meta"><strong>Key Tools:</strong> ${formatRich(scenario.tools)}</div>
+         </div>`
+      : "";
+
+    const diffCls = q.difficulty === "Hard" ? "pill-red" : (q.difficulty === "Medium" ? "pill-amber" : "pill-green");
+    const diffPillHtml = q.difficulty
+      ? `<span class="pill ${diffCls}">${escapeHtml(q.difficulty)}</span>`
+      : "";
+
+    const hintControlsHtml = q.hint
+      ? `<div style="margin-bottom: 0.9rem;">
+           <button type="button" class="btn btn-light" id="toggleHintBtn" style="padding: 0.42rem 0.85rem; font-size: 0.85rem;">
+             ${hintOpen ? "Hide Memory Hint" : "Memory Hint"}
+           </button>
+         </div>
+         ${hintOpen ? `<div class="hint-box"><strong>Memory Hint:</strong> ${formatRich(q.hint)}</div>` : ""}`
+      : "";
+
     main.innerHTML = `
-      <div class="scenario-pinned">
-        <div class="scenario-pinned-head">
-          <h3>Pinned Scenario: ${escapeHtml(scenario.title)}</h3>
-          <span class="pill pill-green">${escapeHtml(scenario.domains)}</span>
-        </div>
-        <p>${formatRich(scenario.context)}</p>
-        <div class="scenario-meta"><strong>Key Tools:</strong> ${formatRich(scenario.tools)}</div>
-      </div>
+      ${scenarioHtml}
 
       <section class="q-card">
         <div class="q-topbar">
           <div class="q-tags">
             <span class="pill pill-solid">Question ${appState.currentIdx + 1} of ${questions.length}</span>
-            <span class="pill pill-green">${escapeHtml(domain.short)} (Task ${escapeHtml(q.task)})</span>
+            <span class="pill pill-green">${escapeHtml(domain.short)}${q.task ? " (Task " + escapeHtml(q.task) + ")" : ""}</span>
+            ${diffPillHtml}
             <span class="pill ${q.selectCount > 1 ? "pill-amber" : "pill-green"}">${q.selectCount > 1 ? "Select " + q.selectCount + " Answers" : "Single Choice"}</span>
           </div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
@@ -1890,13 +1914,7 @@
 
         <div class="q-stem">${formatRich(q.question)}</div>
 
-        <div style="margin-bottom: 0.9rem;">
-          <button type="button" class="btn btn-light" id="toggleHintBtn" style="padding: 0.42rem 0.85rem; font-size: 0.85rem;">
-            ${hintOpen ? "Hide Memory Hint" : "Memory Hint"}
-          </button>
-        </div>
-
-        ${hintOpen ? `<div class="hint-box"><strong>Memory Hint:</strong> ${formatRich(q.hint)}</div>` : ""}
+        ${hintControlsHtml}
 
         <div class="options-list">${optionsHtml}</div>
 
@@ -1957,10 +1975,13 @@
       });
     }
 
-    document.getElementById("toggleHintBtn").addEventListener("click", function () {
-      appState.learning.hintOpen[q.id] = !appState.learning.hintOpen[q.id];
-      renderLearning();
-    });
+    const toggleHintBtn = document.getElementById("toggleHintBtn");
+    if (toggleHintBtn) {
+      toggleHintBtn.addEventListener("click", function () {
+        appState.learning.hintOpen[q.id] = !appState.learning.hintOpen[q.id];
+        renderLearning();
+      });
+    }
 
     main.querySelectorAll("[data-opt-idx]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -2017,7 +2038,7 @@
               }
             },
             {
-              label: "Start Set 1 Exam",
+              label: "Start " + getSetTitle(appState.activeSetKey === "__custom__" ? "set1" : appState.activeSetKey) + " Exam",
               cls: "btn-primary",
               onClick: function () {
                 const targetKey = appState.activeSetKey === "__custom__" ? "set1" : appState.activeSetKey;
@@ -2126,7 +2147,7 @@
     const main = document.getElementById("practiceMain");
     const questions = QUESTION_BANK[appState.activeSetKey] || [];
     const q = questions[appState.currentIdx];
-    const scenario = SCENARIOS[q.scenarioId];
+    const scenario = q.scenarioId ? SCENARIOS[q.scenarioId] : null;
     const userPicks = appState.exam.answers[q.id] || [];
     const isFlagged = !!appState.exam.flagged[q.id];
 
@@ -2162,16 +2183,20 @@
       ? `Select ${q.selectCount} Answers (${userPicks.length}/${q.selectCount})`
       : "Choose 1 Answer";
 
+    const examScenarioHtml = scenario
+      ? `<div class="scenario-pinned">
+           <div class="scenario-pinned-head">
+             <h3>Scenario: ${escapeHtml(scenario.title)}</h3>
+           </div>
+           <p>${formatRich(scenario.context)}</p>
+           <div class="scenario-meta"><strong>Tools &amp; Systems:</strong> ${formatRich(scenario.tools)}</div>
+         </div>`
+      : "";
+
     main.innerHTML = `
       <div class="exam-layout">
         <div>
-          <div class="scenario-pinned">
-            <div class="scenario-pinned-head">
-              <h3>Scenario: ${escapeHtml(scenario.title)}</h3>
-            </div>
-            <p>${formatRich(scenario.context)}</p>
-            <div class="scenario-meta"><strong>Tools &amp; Systems:</strong> ${formatRich(scenario.tools)}</div>
-          </div>
+          ${examScenarioHtml}
 
           <section class="q-card">
             <div class="q-topbar">
@@ -2361,7 +2386,7 @@
     }
     return items.map(function (item) {
       const q = item.question;
-      const sc = SCENARIOS[q.scenarioId];
+      const sc = q.scenarioId ? SCENARIOS[q.scenarioId] : null;
       const dom = DOMAINS[q.domain];
 
       const yourText = item.picked.length > 0
@@ -2372,22 +2397,29 @@
         return "Option " + LETTERS[i] + " — " + formatRich(q.options[i]);
       }).join("<br>");
 
-      const trapBullets = q.options.map(function (_, i) {
-        if (q.correct.indexOf(i) !== -1) return "";
-        const reason = (q.traps && q.traps[i]) ? q.traps[i] : "Does not solve the architectural root cause.";
-        return `<li><strong>Option ${LETTERS[i]}:</strong> ${formatRich(reason)}</li>`;
-      }).join("");
+      const hasTraps = q.traps && Object.keys(q.traps).length > 0;
+      const trapBullets = hasTraps
+        ? q.options.map(function (_, i) {
+            if (q.correct.indexOf(i) !== -1) return "";
+            const reason = q.traps[i] ? q.traps[i] : "Does not solve the architectural root cause.";
+            return `<li><strong>Option ${LETTERS[i]}:</strong> ${formatRich(reason)}</li>`;
+          }).join("")
+        : "";
+
+      const diffCls = q.difficulty === "Hard" ? "pill-red" : (q.difficulty === "Medium" ? "pill-amber" : "pill-green");
+      const diffPill = q.difficulty ? `<span class="pill ${diffCls}">${escapeHtml(q.difficulty)}</span>` : "";
 
       return `
         <article class="review-card ${item.isCorrect ? "is-right" : "is-wrong"}">
           <div class="q-topbar">
             <div class="q-tags">
               <span class="pill ${item.isCorrect ? "pill-solid" : "pill-red"}">Q${item.index} · ${item.isCorrect ? "CORRECT" : "INCORRECT"}</span>
-              <span class="pill pill-green">${escapeHtml(sc.title)}</span>
-              <span class="pill pill-green">${escapeHtml(dom.short)} (Task ${escapeHtml(q.task)})</span>
+              ${sc ? `<span class="pill pill-green">${escapeHtml(sc.title)}</span>` : ""}
+              <span class="pill pill-green">${escapeHtml(dom.short)}${q.task ? " (Task " + escapeHtml(q.task) + ")" : ""}</span>
+              ${diffPill}
             </div>
           </div>
-          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.45rem;"><strong>Scenario Context:</strong> ${formatRich(sc.context)}</p>
+          ${sc ? `<p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.45rem;"><strong>Scenario Context:</strong> ${formatRich(sc.context)}</p>` : ""}
           <div style="font-weight: 600; margin-bottom: 0.55rem;">${formatRich(q.question)}</div>
 
           <div class="answer-compare">
@@ -2401,13 +2433,10 @@
 
           <div class="explain-box">
             <p><strong>Simple Explanation (Why It Works):</strong> ${formatRich(q.explanation)}</p>
-            <p style="margin-top: 0.65rem;"><strong>Why Other Options Are Traps (Error Breakdown):</strong></p>
-            <ul class="trap-list">${trapBullets}</ul>
+            ${hasTraps ? `<p style="margin-top: 0.65rem;"><strong>Why Other Options Are Traps (Error Breakdown):</strong></p><ul class="trap-list">${trapBullets}</ul>` : ""}
           </div>
 
-          <div class="memory-sticky">
-            1-Line Memory Rule: ${formatRich(q.memoryTakeaway)}
-          </div>
+          ${q.memoryTakeaway ? `<div class="memory-sticky">1-Line Memory Rule: ${formatRich(q.memoryTakeaway)}</div>` : ""}
         </article>
       `;
     }).join("");
@@ -2663,7 +2692,7 @@
     }
 
     if (appState.view === "learning") {
-      if (keyLower === "h") {
+      if (keyLower === "h" && q.hint) {
         e.preventDefault();
         appState.learning.hintOpen[q.id] = !appState.learning.hintOpen[q.id];
         renderLearning();

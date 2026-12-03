@@ -2,7 +2,7 @@
    CCAR-F v1.1 Study Suite — Lightweight Offline Service Worker
    Uses relative URLs so it works on any GitHub Pages subpath (/repo-name/).
    ============================================================================ */
-const CACHE_NAME = "ccarf-suite-v1";
+const CACHE_NAME = "ccarf-suite-v2";
 const ASSETS = [
   "./",
   "./index.html",

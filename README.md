@@ -1,6 +1,6 @@
 # CCAR-F v1.1 Interactive Study Suite
 
-A zero-dependency static web application for preparing for the **Claude Certified Architect – Foundations (`CCAR-F`)** exam—combining the **Master Practical Exam Guide**, **6 Interactive Visual Architecture Labs**, and a **60-Question Practice & Exam Simulator** in one responsive GitHub Pages site.
+A zero-dependency static web application for preparing for the **Claude Certified Architect – Foundations (`CCAR-F`)** exam—combining the **Master Practical Exam Guide**, **6 Interactive Visual Architecture Labs**, and a **6-Set (360-Question) Practice & Exam Simulator** in one responsive GitHub Pages site.
 
 **Live Site:** https://azhagu-swe.github.io/ccaf/  
 - Direct views: [`#guide`](https://azhagu-swe.github.io/ccaf/#guide) · [`#labs`](https://azhagu-swe.github.io/ccaf/#labs) · [`#practice`](https://azhagu-swe.github.io/ccaf/#practice)
@@ -28,7 +28,7 @@ Six step-by-step animated simulators with **Slow (Study)** and **Normal** playba
 6. **Lab 6 (D5):** Context Attention ("Lost in the Middle") & Escalation Router
 
 ### 3. Practice & Exam Engine (`#practice`)
-- **Practice Set 1 (`60 / 60` Complete)** + `set2`–`set5` placeholder arrays (`Questions 61–300`)
+- **6 Complete Practice Sets (`360 / 360` Questions):** Set 1 (`1–60`, 4 official scenarios with hints & trap breakdowns) + Sets 2–6 (`61–360`, domain-weighted questions across Easy, Medium, and Hard difficulties)
 - **Learning Mode:** Untimed practice with pinned scenario context, optional 1-sentence Memory Hints, and instant feedback
 - **Exam Mode (`120:00` Timer):** Auto-saved in `localStorage` across refreshes with a **Resume Exam** banner, 60-cell question navigator, flagging, and zero mid-test spoilers
 - **Targeted Drills:** **Retry Missed Questions** queue and **Domain 1–5 Quick Drills**
@@ -50,7 +50,7 @@ CCAF/
 ├── index.html             # Semantic HTML5 shell (#guide, #labs, #practice)
 ├── style.css              # Pure CSS3, CSS variables, light/dark themes, responsive & print styles
 ├── script.js              # Modular vanilla JS engine (theme, router, guide, labs, practice, shortcuts)
-├── questions-data.js      # CCAR-F question bank (Set 1 complete; Sets 2-5 ready to populate)
+├── questions-data.js      # CCAR-F question bank (Sets 1-6 complete; 360 questions total)
 ├── manifest.webmanifest   # PWA manifest (relative paths)
 ├── sw.js                  # Lightweight offline Service Worker
 ├── legacy/                # Original standalone HTML backups
@@ -83,5 +83,5 @@ No build tools or backend are required:
    ```powershell
    python -m http.server 8080
    ```
-2. **Adding Questions (`61–300`):** Paste question objects into `window.CCARF_QUESTION_BANK.set2` through `set5` in `questions-data.js` following the Set 1 schema.
+2. **Customizing Questions (`set1`–`set6`):** Edit or add question objects inside `window.CCARF_QUESTION_BANK` in `questions-data.js` (keeping unique numeric `id`s).
 3. **Updating GitHub Pages:** After editing files, bump `CACHE_NAME` in `sw.js` (e.g. `ccarf-suite-v2`) so returning browsers pick up fresh assets, then commit and push to `main`.

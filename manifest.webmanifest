@@ -1,7 +1,7 @@
 {
   "name": "CCAR-F v1.1 Interactive Study Suite",
   "short_name": "CCAR-F Suite",
-  "description": "Claude Certified Architect – Foundations interactive guide, visual architecture labs, and 60-question exam engine.",
+  "description": "Claude Certified Architect – Foundations interactive guide, visual architecture labs, and 360-question (6-set) practice & exam engine.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
