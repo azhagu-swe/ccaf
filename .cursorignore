@@ -1,0 +1,43 @@
+# Secrets & Credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Lockfiles & Dependencies
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lockb
+poetry.lock
+Cargo.lock
+node_modules/
+.venv/
+venv/
+vendor/
+
+# Build / Dist / Cache Artifacts
+dist/
+build/
+out/
+.output/
+_site/
+.cache/
+coverage/
+
+# Minified Assets & Source Maps
+*.min.js
+*.min.css
+*.map
+
+# Large Logs, Dumps & Legacy Backups
+*.log
+*.dump
+*.sql
+*.bak
+*.zip
+*.tar.gz
+legacy/
+ccarf-report*.html
+set*.json
