@@ -1,0 +1,1335 @@
+{
+  "generatedAt": "2026-12-14T17:39:05.768Z",
+  "html": {
+    "lines": 2257,
+    "domIds": [
+      {
+        "id": "mobileDrawerBackdrop",
+        "line": "index.html:77"
+      },
+      {
+        "id": "leftSidebar",
+        "line": "index.html:80"
+      },
+      {
+        "id": "closeGuideSidebarBtn",
+        "line": "index.html:94"
+      },
+      {
+        "id": "sidebarCollapseBtn",
+        "line": "index.html:96"
+      },
+      {
+        "id": "navTabGuide",
+        "line": "index.html:105"
+      },
+      {
+        "id": "navTabLabs",
+        "line": "index.html:111"
+      },
+      {
+        "id": "navTabPractice",
+        "line": "index.html:118"
+      },
+      {
+        "id": "sidebarSearchInput",
+        "line": "index.html:133"
+      },
+      {
+        "id": "clearSearchBtn",
+        "line": "index.html:140"
+      },
+      {
+        "id": "searchMatchStatus",
+        "line": "index.html:142"
+      },
+      {
+        "id": "sidebarNav",
+        "line": "index.html:144"
+      },
+      {
+        "id": "toggleCheatBtn",
+        "line": "index.html:190"
+      },
+      {
+        "id": "themeSwitcher",
+        "line": "index.html:213"
+      },
+      {
+        "id": "themeToggleBtn",
+        "line": "index.html:214"
+      },
+      {
+        "id": "themeToggleLabel",
+        "line": "index.html:215"
+      },
+      {
+        "id": "themeToggleIcon",
+        "line": "index.html:216"
+      },
+      {
+        "id": "themePickerPopover",
+        "line": "index.html:218"
+      },
+      {
+        "id": "openGuideSidebarBtn",
+        "line": "index.html:296"
+      },
+      {
+        "id": "headerContextBadge",
+        "line": "index.html:302"
+      },
+      {
+        "id": "examHeaderControls",
+        "line": "index.html:306"
+      },
+      {
+        "id": "topSearchTriggerBtn",
+        "line": "index.html:311"
+      },
+      {
+        "id": "cheatDrawer",
+        "line": "index.html:323"
+      },
+      {
+        "id": "view-guide",
+        "line": "index.html:328"
+      },
+      {
+        "id": "mainContentArea",
+        "line": "index.html:330"
+      },
+      {
+        "id": "sec-blueprint",
+        "line": "index.html:336"
+      },
+      {
+        "id": "sec-roadmap",
+        "line": "index.html:418"
+      },
+      {
+        "id": "sec-weights",
+        "line": "index.html:477"
+      },
+      {
+        "id": "scenariosAccordionContainer",
+        "line": "index.html:544"
+      },
+      {
+        "id": "mod-1",
+        "line": "index.html:553"
+      },
+      {
+        "id": "m1-trap-btn",
+        "line": "index.html:782"
+      },
+      {
+        "id": "m1-fix-btn",
+        "line": "index.html:785"
+      },
+      {
+        "id": "m1-trap-panel",
+        "line": "index.html:790"
+      },
+      {
+        "id": "m1-fix-panel",
+        "line": "index.html:797"
+      },
+      {
+        "id": "mod-2",
+        "line": "index.html:809"
+      },
+      {
+        "id": "m2-trap-btn",
+        "line": "index.html:1002"
+      },
+      {
+        "id": "m2-fix-btn",
+        "line": "index.html:1005"
+      },
+      {
+        "id": "m2-trap-panel",
+        "line": "index.html:1010"
+      },
+      {
+        "id": "m2-fix-panel",
+        "line": "index.html:1017"
+      },
+      {
+        "id": "mod-3",
+        "line": "index.html:1029"
+      },
+      {
+        "id": "m3-trap-btn",
+        "line": "index.html:1230"
+      },
+      {
+        "id": "m3-fix-btn",
+        "line": "index.html:1233"
+      },
+      {
+        "id": "m3-trap-panel",
+        "line": "index.html:1238"
+      },
+      {
+        "id": "m3-fix-panel",
+        "line": "index.html:1245"
+      },
+      {
+        "id": "mod-4",
+        "line": "index.html:1257"
+      },
+      {
+        "id": "m4-trap-btn",
+        "line": "index.html:1447"
+      },
+      {
+        "id": "m4-fix-btn",
+        "line": "index.html:1450"
+      },
+      {
+        "id": "m4-trap-panel",
+        "line": "index.html:1455"
+      },
+      {
+        "id": "m4-fix-panel",
+        "line": "index.html:1462"
+      },
+      {
+        "id": "mod-5",
+        "line": "index.html:1474"
+      },
+      {
+        "id": "m5-trap-btn",
+        "line": "index.html:1672"
+      },
+      {
+        "id": "m5-fix-btn",
+        "line": "index.html:1675"
+      },
+      {
+        "id": "m5-trap-panel",
+        "line": "index.html:1680"
+      },
+      {
+        "id": "m5-fix-panel",
+        "line": "index.html:1687"
+      },
+      {
+        "id": "view-labs",
+        "line": "index.html:1718"
+      },
+      {
+        "id": "speedSlowBtn",
+        "line": "index.html:1732"
+      },
+      {
+        "id": "speedNormalBtn",
+        "line": "index.html:1733"
+      },
+      {
+        "id": "tab-1",
+        "line": "index.html:1744"
+      },
+      {
+        "id": "tab-2",
+        "line": "index.html:1748"
+      },
+      {
+        "id": "tab-3",
+        "line": "index.html:1752"
+      },
+      {
+        "id": "tab-4",
+        "line": "index.html:1756"
+      },
+      {
+        "id": "tab-5",
+        "line": "index.html:1760"
+      },
+      {
+        "id": "tab-6",
+        "line": "index.html:1764"
+      },
+      {
+        "id": "lab-1",
+        "line": "index.html:1770"
+      },
+      {
+        "id": "l1-scen-valid",
+        "line": "index.html:1795"
+      },
+      {
+        "id": "l1-scen-unverified",
+        "line": "index.html:1798"
+      },
+      {
+        "id": "l1-scen-over500",
+        "line": "index.html:1801"
+      },
+      {
+        "id": "l1-node-user",
+        "line": "index.html:1809"
+      },
+      {
+        "id": "l1-user-msg",
+        "line": "index.html:1813"
+      },
+      {
+        "id": "l1-node-claude",
+        "line": "index.html:1821"
+      },
+      {
+        "id": "l1-stop-reason",
+        "line": "index.html:1827"
+      },
+      {
+        "id": "l1-claude-thought",
+        "line": "index.html:1830"
+      },
+      {
+        "id": "l1-node-hook",
+        "line": "index.html:1834"
+      },
+      {
+        "id": "l1-hook-status",
+        "line": "index.html:1844"
+      },
+      {
+        "id": "l1-node-tools",
+        "line": "index.html:1850"
+      },
+      {
+        "id": "l1-tool-verify",
+        "line": "index.html:1855"
+      },
+      {
+        "id": "l1-tool-refund",
+        "line": "index.html:1856"
+      },
+      {
+        "id": "l1-tool-escalate",
+        "line": "index.html:1857"
+      },
+      {
+        "id": "l1-tool-result",
+        "line": "index.html:1860"
+      },
+      {
+        "id": "l1-step-badge",
+        "line": "index.html:1867"
+      },
+      {
+        "id": "l1-narrator",
+        "line": "index.html:1868"
+      },
+      {
+        "id": "lab-2",
+        "line": "index.html:1881"
+      },
+      {
+        "id": "l2-mode-fix",
+        "line": "index.html:1905"
+      },
+      {
+        "id": "l2-mode-trap",
+        "line": "index.html:1908"
+      },
+      {
+        "id": "l2-node-coord",
+        "line": "index.html:1916"
+      },
+      {
+        "id": "l2-coord-status",
+        "line": "index.html:1921"
+      },
+      {
+        "id": "l2-sub-1",
+        "line": "index.html:1928"
+      },
+      {
+        "id": "l2-sub1-mem",
+        "line": "index.html:1934"
+      },
+      {
+        "id": "l2-sub-2",
+        "line": "index.html:1939"
+      },
+      {
+        "id": "l2-sub2-mem",
+        "line": "index.html:1945"
+      },
+      {
+        "id": "l2-sub-3",
+        "line": "index.html:1950"
+      },
+      {
+        "id": "l2-sub3-mem",
+        "line": "index.html:1956"
+      },
+      {
+        "id": "l2-step-badge",
+        "line": "index.html:1966"
+      },
+      {
+        "id": "l2-narrator",
+        "line": "index.html:1967"
+      },
+      {
+        "id": "l2-latency-pill",
+        "line": "index.html:1971"
+      },
+      {
+        "id": "lab-3",
+        "line": "index.html:1980"
+      },
+      {
+        "id": "l3-conf-label",
+        "line": "index.html:2009"
+      },
+      {
+        "id": "l3-conf-bar",
+        "line": "index.html:2012"
+      },
+      {
+        "id": "l3-token-label",
+        "line": "index.html:2016"
+      },
+      {
+        "id": "l3-tool-msg",
+        "line": "index.html:2018"
+      },
+      {
+        "id": "l3-error-stage",
+        "line": "index.html:2044"
+      },
+      {
+        "id": "lab-4",
+        "line": "index.html:2057"
+      },
+      {
+        "id": "l4-context-usage",
+        "line": "index.html:2094"
+      },
+      {
+        "id": "l4-layers-stack",
+        "line": "index.html:2098"
+      },
+      {
+        "id": "l4-dynamic-slot",
+        "line": "index.html:2103"
+      },
+      {
+        "id": "l4-takeaway",
+        "line": "index.html:2108"
+      },
+      {
+        "id": "lab-5",
+        "line": "index.html:2118"
+      },
+      {
+        "id": "l5-json-card",
+        "line": "index.html:2151"
+      },
+      {
+        "id": "l5-json-output",
+        "line": "index.html:2153"
+      },
+      {
+        "id": "l5-val-card",
+        "line": "index.html:2159"
+      },
+      {
+        "id": "l5-val-output",
+        "line": "index.html:2161"
+      },
+      {
+        "id": "lab-6",
+        "line": "index.html:2171"
+      },
+      {
+        "id": "l6-context-visual",
+        "line": "index.html:2191"
+      },
+      {
+        "id": "l6-middle-box",
+        "line": "index.html:2196"
+      },
+      {
+        "id": "l6-esc-result",
+        "line": "index.html:2222"
+      },
+      {
+        "id": "view-practice",
+        "line": "index.html:2235"
+      },
+      {
+        "id": "practiceMain",
+        "line": "index.html:2236"
+      },
+      {
+        "id": "modalBackdrop",
+        "line": "index.html:2248"
+      },
+      {
+        "id": "modalTitle",
+        "line": "index.html:2250"
+      },
+      {
+        "id": "modalBody",
+        "line": "index.html:2251"
+      },
+      {
+        "id": "modalActions",
+        "line": "index.html:2252"
+      }
+    ]
+  },
+  "css": {
+    "css/components.css": {
+      "lines": 1448,
+      "sections": [
+        {
+          "label": "@media (min-width: 1024px) {",
+          "line": "css/components.css:447"
+        },
+        {
+          "label": "Code Blocks (Guide)",
+          "line": "css/components.css:512"
+        },
+        {
+          "label": "Guide 3D Flip Cards",
+          "line": "css/components.css:568"
+        },
+        {
+          "label": "@media (min-width: 640px) {",
+          "line": "css/components.css:656"
+        },
+        {
+          "label": "Practice Engine Warm-Up Flip Cards",
+          "line": "css/components.css:801"
+        },
+        {
+          "label": "Practice Sets Grid",
+          "line": "css/components.css:884"
+        },
+        {
+          "label": "Active Question & Exam Layout",
+          "line": "css/components.css:959"
+        },
+        {
+          "label": "Score Report",
+          "line": "css/components.css:1230"
+        },
+        {
+          "label": "Modal",
+          "line": "css/components.css:1389"
+        },
+        {
+          "label": "@media (max-width: 920px) {",
+          "line": "css/components.css:1430"
+        },
+        {
+          "label": "@media (max-width: 560px) {",
+          "line": "css/components.css:1439"
+        }
+      ]
+    },
+    "css/labs.css": {
+      "lines": 295,
+      "sections": [
+        {
+          "label": "@media (min-width: 640px) {",
+          "line": "css/labs.css:13"
+        },
+        {
+          "label": "@media (min-width: 1024px) {",
+          "line": "css/labs.css:30"
+        },
+        {
+          "label": "@media (min-width: 640px) {",
+          "line": "css/labs.css:90"
+        },
+        {
+          "label": "@media (min-width: 1024px) {",
+          "line": "css/labs.css:96"
+        },
+        {
+          "label": "Lab Animated Nodes",
+          "line": "css/labs.css:143"
+        },
+        {
+          "label": "Semantic Lab Status Helpers (Theme-Safe)",
+          "line": "css/labs.css:179"
+        }
+      ]
+    },
+    "css/layout.css": {
+      "lines": 1202,
+      "sections": [
+        {
+          "label": "Primary Workspace Navigation inside Sidebar",
+          "line": "css/layout.css:183"
+        },
+        {
+          "label": "Header Utility Controls",
+          "line": "css/layout.css:226"
+        },
+        {
+          "label": "Tamil Script Typography & Layout Protection",
+          "line": "css/layout.css:559"
+        },
+        {
+          "label": "Desktop Topbar Spacing",
+          "line": "css/layout.css:613"
+        },
+        {
+          "label": "@media (min-width: 1024px) {",
+          "line": "css/layout.css:614"
+        },
+        {
+          "label": "@media (min-width: 640px) {",
+          "line": "css/layout.css:714"
+        },
+        {
+          "label": "@media (min-width: 768px) {",
+          "line": "css/layout.css:728"
+        },
+        {
+          "label": "@media (min-width: 1024px) {",
+          "line": "css/layout.css:734"
+        },
+        {
+          "label": "Typography Utilities",
+          "line": "css/layout.css:836"
+        },
+        {
+          "label": "Keep dark-banner text legible across all 4 themes",
+          "line": "css/layout.css:935"
+        },
+        {
+          "label": "Tables inside Guide",
+          "line": "css/layout.css:963"
+        },
+        {
+          "label": "Suite Footer",
+          "line": "css/layout.css:1106"
+        },
+        {
+          "label": "@media (max-width: 640px) {",
+          "line": "css/layout.css:1117"
+        },
+        {
+          "label": "@media (prefers-reduced-motion: reduce) {",
+          "line": "css/layout.css:1191"
+        }
+      ]
+    },
+    "css/print.css": {
+      "lines": 77,
+      "sections": [
+        {
+          "label": "@media print {",
+          "line": "css/print.css:1"
+        }
+      ]
+    },
+    "css/tokens.css": {
+      "lines": 764,
+      "sections": [
+        {
+          "label": "[data-theme=\"dark\"] {",
+          "line": "css/tokens.css:31"
+        },
+        {
+          "label": "Core Semantic Tokens (Balanced Studio Dark)",
+          "line": "css/tokens.css:34"
+        },
+        {
+          "label": "Compatibility Semantic Aliases",
+          "line": "css/tokens.css:52"
+        },
+        {
+          "label": "Surfaces",
+          "line": "css/tokens.css:72"
+        },
+        {
+          "label": "Chrome & Interactive Surface Tokens",
+          "line": "css/tokens.css:83"
+        },
+        {
+          "label": "Text",
+          "line": "css/tokens.css:110"
+        },
+        {
+          "label": "Borders",
+          "line": "css/tokens.css:114"
+        },
+        {
+          "label": "Brand Emerald Scale",
+          "line": "css/tokens.css:117"
+        },
+        {
+          "label": "Semantic Feedback",
+          "line": "css/tokens.css:127"
+        },
+        {
+          "label": "Code & Inline Code",
+          "line": "css/tokens.css:168"
+        },
+        {
+          "label": "Scrollbar",
+          "line": "css/tokens.css:182"
+        },
+        {
+          "label": "Shadows & Radii",
+          "line": "css/tokens.css:187"
+        },
+        {
+          "label": "Typography & Motion",
+          "line": "css/tokens.css:197"
+        },
+        {
+          "label": "[data-theme=\"light\"] {",
+          "line": "css/tokens.css:204"
+        },
+        {
+          "label": "Core Semantic Tokens (Crisp Daylight)",
+          "line": "css/tokens.css:207"
+        },
+        {
+          "label": "[data-theme=\"paper\"] {",
+          "line": "css/tokens.css:353"
+        },
+        {
+          "label": "Core Semantic Tokens (Warm E-Ink / Book Reading Mode)",
+          "line": "css/tokens.css:356"
+        },
+        {
+          "label": "[data-theme=\"abyss\"] {",
+          "line": "css/tokens.css:502"
+        },
+        {
+          "label": "Core Semantic Tokens (Ultra-Deep OLED Midnight)",
+          "line": "css/tokens.css:505"
+        }
+      ]
+    }
+  },
+  "js": {
+    "js/data-meta.js": {
+      "lines": 124,
+      "functions": [],
+      "events": []
+    },
+    "js/guide.js": {
+      "lines": 241,
+      "functions": [
+        {
+          "name": "injectModuleCrossLinks",
+          "range": "js/guide.js:22-39"
+        },
+        {
+          "name": "renderScenariosAccordion",
+          "range": "js/guide.js:41-62"
+        },
+        {
+          "name": "toggleScenarioCard",
+          "range": "js/guide.js:64-72"
+        },
+        {
+          "name": "ensureGuideSearchIndex",
+          "range": "js/guide.js:78-86"
+        },
+        {
+          "name": "applyGuideSearch",
+          "range": "js/guide.js:88-119"
+        },
+        {
+          "name": "filterGuideContent",
+          "range": "js/guide.js:121-131"
+        },
+        {
+          "name": "switchTrapTab",
+          "range": "js/guide.js:133-148"
+        },
+        {
+          "name": "copyCodeSnippet",
+          "range": "js/guide.js:150-163"
+        },
+        {
+          "name": "flipAllCardsInDoc",
+          "range": "js/guide.js:166-169"
+        },
+        {
+          "name": "setupScrollSpy",
+          "range": "js/guide.js:171-200"
+        },
+        {
+          "name": "initGuideModule",
+          "range": "js/guide.js:202-240"
+        }
+      ],
+      "events": [
+        {
+          "event": "focus",
+          "line": "js/guide.js:209"
+        },
+        {
+          "event": "input",
+          "line": "js/guide.js:210"
+        },
+        {
+          "event": "click",
+          "line": "js/guide.js:214"
+        },
+        {
+          "event": "click",
+          "line": "js/guide.js:217"
+        },
+        {
+          "event": "click",
+          "line": "js/guide.js:222"
+        },
+        {
+          "event": "keydown",
+          "line": "js/guide.js:236"
+        }
+      ]
+    },
+    "js/i18n.js": {
+      "lines": 106,
+      "functions": [
+        {
+          "name": "getLocalePack",
+          "range": "js/i18n.js:6-9"
+        },
+        {
+          "name": "resolveLocalePath",
+          "range": "js/i18n.js:11-23"
+        },
+        {
+          "name": "t",
+          "range": "js/i18n.js:25-35"
+        },
+        {
+          "name": "onLanguageChange",
+          "range": "js/i18n.js:37-39"
+        },
+        {
+          "name": "getSavedLanguage",
+          "range": "js/i18n.js:41-48"
+        },
+        {
+          "name": "detectInitialLanguage",
+          "range": "js/i18n.js:50-55"
+        },
+        {
+          "name": "applyI18nToDom",
+          "range": "js/i18n.js:57-74"
+        },
+        {
+          "name": "applyLanguage",
+          "range": "js/i18n.js:76-90"
+        },
+        {
+          "name": "initLanguage",
+          "range": "js/i18n.js:92-105"
+        }
+      ],
+      "events": [
+        {
+          "event": "click",
+          "line": "js/i18n.js:96"
+        }
+      ]
+    },
+    "js/labs-data.js": {
+      "lines": 154,
+      "functions": [
+        {
+          "name": "simulateToolCount",
+          "range": "js/labs-data.js:4-28"
+        },
+        {
+          "name": "simulateMcpError",
+          "range": "js/labs-data.js:30-68"
+        },
+        {
+          "name": "triggerClaudeCodeAction",
+          "range": "js/labs-data.js:70-97"
+        },
+        {
+          "name": "runLab5",
+          "range": "js/labs-data.js:99-120"
+        },
+        {
+          "name": "setLab6Context",
+          "range": "js/labs-data.js:122-132"
+        },
+        {
+          "name": "testEscalation",
+          "range": "js/labs-data.js:134-153"
+        }
+      ],
+      "events": []
+    },
+    "js/labs.js": {
+      "lines": 242,
+      "functions": [
+        {
+          "name": "clearAllTimers",
+          "range": "js/labs.js:8-13"
+        },
+        {
+          "name": "scheduleStep",
+          "range": "js/labs.js:15-21"
+        },
+        {
+          "name": "setAnimSpeed",
+          "range": "js/labs.js:23-30"
+        },
+        {
+          "name": "selectLab",
+          "range": "js/labs.js:32-38"
+        },
+        {
+          "name": "resetLab1",
+          "range": "js/labs.js:44-68"
+        },
+        {
+          "name": "stepLab1",
+          "range": "js/labs.js:70-131"
+        },
+        {
+          "name": "resetLab2",
+          "range": "js/labs.js:137-149"
+        },
+        {
+          "name": "stepLab2",
+          "range": "js/labs.js:151-188"
+        },
+        {
+          "name": "initLabsModule",
+          "range": "js/labs.js:190-241"
+        }
+      ],
+      "events": [
+        {
+          "event": "click",
+          "line": "js/labs.js:194"
+        }
+      ]
+    },
+    "js/main.js": {
+      "lines": 235,
+      "functions": [
+        {
+          "name": "getSavedTheme",
+          "range": "js/main.js:26-31"
+        },
+        {
+          "name": "applyTheme",
+          "range": "js/main.js:33-56"
+        },
+        {
+          "name": "setThemePopoverOpen",
+          "range": "js/main.js:58-64"
+        },
+        {
+          "name": "initTheme",
+          "range": "js/main.js:66-86"
+        },
+        {
+          "name": "setSidebarCollapsed",
+          "range": "js/main.js:88-99"
+        },
+        {
+          "name": "setGuideSidebarOpen",
+          "range": "js/main.js:101-104"
+        },
+        {
+          "name": "updateHeaderBadge",
+          "range": "js/main.js:106-115"
+        },
+        {
+          "name": "setSuite",
+          "range": "js/main.js:117-134"
+        },
+        {
+          "name": "focusGuideSearch",
+          "range": "js/main.js:136-141"
+        },
+        {
+          "name": "handleGlobalShortcuts",
+          "range": "js/main.js:143-176"
+        },
+        {
+          "name": "initSuite",
+          "range": "js/main.js:178-231"
+        }
+      ],
+      "events": [
+        {
+          "event": "click",
+          "line": "js/main.js:72"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:73"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:80"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:182"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:185"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:186"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:187"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:188"
+        },
+        {
+          "event": "load",
+          "line": "js/main.js:208"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:211"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:215"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:221"
+        },
+        {
+          "event": "click",
+          "line": "js/main.js:222"
+        },
+        {
+          "event": "keydown",
+          "line": "js/main.js:223"
+        },
+        {
+          "event": "hashchange",
+          "line": "js/main.js:224"
+        },
+        {
+          "event": "DOMContentLoaded",
+          "line": "js/main.js:233"
+        }
+      ]
+    },
+    "js/practice-home.js": {
+      "lines": 205,
+      "functions": [
+        {
+          "name": "resetCheatGridCache",
+          "range": "js/practice-home.js:12-12"
+        },
+        {
+          "name": "renderCheatDrawer",
+          "range": "js/practice-home.js:14-35"
+        },
+        {
+          "name": "renderPracticeHeaderControls",
+          "range": "js/practice-home.js:37-61"
+        },
+        {
+          "name": "renderPracticeHome",
+          "range": "js/practice-home.js:63-204"
+        }
+      ],
+      "events": [
+        {
+          "event": "click",
+          "line": "js/practice-home.js:34"
+        },
+        {
+          "event": "click",
+          "line": "js/practice-home.js:51"
+        },
+        {
+          "event": "click",
+          "line": "js/practice-home.js:52"
+        },
+        {
+          "event": "click",
+          "line": "js/practice-home.js:59"
+        }
+      ]
+    },
+    "js/practice-report.js": {
+      "lines": 193,
+      "functions": [
+        {
+          "name": "buildReportHtmlCards",
+          "range": "js/practice-report.js:7-49"
+        },
+        {
+          "name": "exportStudyReport",
+          "range": "js/practice-report.js:51-98"
+        },
+        {
+          "name": "buildExamReportData",
+          "range": "js/practice-report.js:100-119"
+        },
+        {
+          "name": "renderReport",
+          "range": "js/practice-report.js:123-192"
+        }
+      ],
+      "events": []
+    },
+    "js/practice-store.js": {
+      "lines": 208,
+      "functions": [
+        {
+          "name": "getSetTitle",
+          "range": "js/practice-store.js:28-30"
+        },
+        {
+          "name": "parseJsonl",
+          "range": "js/practice-store.js:32-40"
+        },
+        {
+          "name": "loadSet",
+          "range": "js/practice-store.js:42-63"
+        },
+        {
+          "name": "rebuildDomainIndex",
+          "range": "js/practice-store.js:65-84"
+        },
+        {
+          "name": "loadAllSets",
+          "range": "js/practice-store.js:86-97"
+        },
+        {
+          "name": "prefetchAllSets",
+          "range": "js/practice-store.js:99-101"
+        },
+        {
+          "name": "getLoadedSet",
+          "range": "js/practice-store.js:103-105"
+        },
+        {
+          "name": "getActiveQuestions",
+          "range": "js/practice-store.js:107-112"
+        },
+        {
+          "name": "getQuestionsByDomain",
+          "range": "js/practice-store.js:114-116"
+        },
+        {
+          "name": "getDomainCount",
+          "range": "js/practice-store.js:118-120"
+        },
+        {
+          "name": "getQuestionSetKey",
+          "range": "js/practice-store.js:122-124"
+        },
+        {
+          "name": "loadProgress",
+          "range": "js/practice-store.js:128-137"
+        },
+        {
+          "name": "saveProgress",
+          "range": "js/practice-store.js:139-144"
+        },
+        {
+          "name": "getSetProgress",
+          "range": "js/practice-store.js:146-157"
+        },
+        {
+          "name": "updateSetProgress",
+          "range": "js/practice-store.js:159-163"
+        },
+        {
+          "name": "getMissedQuestions",
+          "range": "js/practice-store.js:165-178"
+        },
+        {
+          "name": "saveActiveExamSnapshot",
+          "range": "js/practice-store.js:180-192"
+        },
+        {
+          "name": "loadActiveExamSnapshot",
+          "range": "js/practice-store.js:194-201"
+        },
+        {
+          "name": "clearActiveExamSnapshot",
+          "range": "js/practice-store.js:203-207"
+        }
+      ],
+      "events": []
+    },
+    "js/practice-views.js": {
+      "lines": 197,
+      "functions": [
+        {
+          "name": "patchLearningSelection",
+          "range": "js/practice-views.js:7-19"
+        },
+        {
+          "name": "renderLearning",
+          "range": "js/practice-views.js:21-103"
+        },
+        {
+          "name": "updateExamStatsDom",
+          "range": "js/practice-views.js:105-113"
+        },
+        {
+          "name": "patchExamSelection",
+          "range": "js/practice-views.js:115-127"
+        },
+        {
+          "name": "renderExam",
+          "range": "js/practice-views.js:129-196"
+        }
+      ],
+      "events": []
+    },
+    "js/practice.js": {
+      "lines": 247,
+      "functions": [
+        {
+          "name": "renderPracticeHeaderControls",
+          "range": "js/practice.js:19-28"
+        },
+        {
+          "name": "stopExamTimer",
+          "range": "js/practice.js:30-32"
+        },
+        {
+          "name": "startExamTimerLoop",
+          "range": "js/practice.js:34-47"
+        },
+        {
+          "name": "startExamSession",
+          "range": "js/practice.js:49-56"
+        },
+        {
+          "name": "resumeSavedExam",
+          "range": "js/practice.js:58-66"
+        },
+        {
+          "name": "promptSubmitExam",
+          "range": "js/practice.js:68-79"
+        },
+        {
+          "name": "submitExam",
+          "range": "js/practice.js:81-93"
+        },
+        {
+          "name": "launchCustomDrill",
+          "range": "js/practice.js:95-100"
+        },
+        {
+          "name": "launchDomainDrill",
+          "range": "js/practice.js:102-107"
+        },
+        {
+          "name": "launchSet",
+          "range": "js/practice.js:109-122"
+        },
+        {
+          "name": "togglePick",
+          "range": "js/practice.js:124-132"
+        },
+        {
+          "name": "selectLearningOption",
+          "range": "js/practice.js:134-138"
+        },
+        {
+          "name": "checkLearningAnswer",
+          "range": "js/practice.js:140-162"
+        },
+        {
+          "name": "selectExamOption",
+          "range": "js/practice.js:164-168"
+        },
+        {
+          "name": "toggleExamFlag",
+          "range": "js/practice.js:170-178"
+        },
+        {
+          "name": "renderPracticeAll",
+          "range": "js/practice.js:180-188"
+        },
+        {
+          "name": "initPracticeModule",
+          "range": "js/practice.js:190-246"
+        }
+      ],
+      "events": [
+        {
+          "event": "change",
+          "line": "js/practice.js:194"
+        },
+        {
+          "event": "keydown",
+          "line": "js/practice.js:198"
+        },
+        {
+          "event": "click",
+          "line": "js/practice.js:207"
+        }
+      ]
+    },
+    "js/utils.js": {
+      "lines": 88,
+      "functions": [
+        {
+          "name": "escapeHtml",
+          "range": "js/utils.js:11-18"
+        },
+        {
+          "name": "formatRich",
+          "range": "js/utils.js:23-34"
+        },
+        {
+          "name": "formatSeconds",
+          "range": "js/utils.js:36-43"
+        },
+        {
+          "name": "arraysEqual",
+          "range": "js/utils.js:45-53"
+        },
+        {
+          "name": "isModalOpen",
+          "range": "js/utils.js:55-58"
+        },
+        {
+          "name": "closeModal",
+          "range": "js/utils.js:60-63"
+        },
+        {
+          "name": "openModal",
+          "range": "js/utils.js:65-87"
+        }
+      ],
+      "events": [
+        {
+          "event": "click",
+          "line": "js/utils.js:80"
+        }
+      ]
+    }
+  }
+}

@@ -1,31 +1,31 @@
 # AGENTS.md — CCAR-F Study Suite
 
-## Stack & Folder Map
-Zero-dependency static PWA (`HTML5`, `CSS3`, vanilla ES6+ JS) for the CCAR-F interactive guide, 6 visual labs, and 360-question exam simulator.
-No bundler, backend, or package manager; deployed on GitHub Pages with offline Service Worker (`sw.js`) and `window.CCARF_QUESTION_BANK`.
+Zero-build static PWA (`HTML5`, `CSS3`, native ES6+ modules) for GitHub Pages (`./` relative paths).
 
-- `./` (root): `index.html` (SPA shell), `style.css` (theme tokens/layout), `script.js` (IIFE app engine), `questions-data.js` (Sets 1–6 data), `sw.js`, `manifest.webmanifest`, `README.md`.
-- `legacy/`: Archived standalone HTML backups (`CCAF.html`, guides/labs) — read-only reference; ignored by default via `.agentignore`.
-- `.agents/skills/`: Reusable agent workflows (`new-feature`, `cleanup`).
+## File-to-Feature Routing Table
 
-## Exact Commands
-- **Dev Server:** `python -m http.server 8080` (serves `./` at `http://localhost:8080`; Service Worker requires `http:`/`https:`).
-- **Build:** None (`N/A` — static files; bump `CACHE_NAME` in `sw.js` after editing cached assets).
-- **Lint:** None configured (`N/A` — keep valid HTML5/CSS3 and browser-safe ES6+ without modules/dependencies).
-- **Typecheck / Syntax Check:** `node --check script.js; node --check sw.js; node --check questions-data.js` (silent exit `0` on pass).
-- **Test:** None configured (`N/A` — run syntax check above plus targeted JS schema/DOM checks; verify `#guide`, `#labs`, `#practice` in browser).
+| Feature / Area | Primary Files |
+| :--- | :--- |
+| App shell, hash router, 4-theme switcher, shortcuts, idle prefetch | `js/main.js`, `js/i18n.js`, `js/utils.js` |
+| Master Guide (search, scroll-spy, flip-cards, scenarios, trap tabs) | `js/guide.js`, `index.html` |
+| Visual Architecture Labs (Labs 1–6) | `js/labs.js`, `js/labs-data.js`, `css/labs.css` |
+| Practice Engine (sets, drills, Learning/Exam, reports, storage) | `js/practice.js`, `js/practice-store.js`, `js/practice-home.js`, `js/practice-views.js`, `js/practice-report.js`, `js/data-meta.js` |
+| Styling (tokens, layout, components, print) | `css/tokens.css`, `css/layout.css`, `css/components.css`, `css/print.css` |
+| Bilingual UI strings (English / Tamil) | `locales/en.js`, `locales/ta.js` |
+| 360-Question Bank (60 lines/file) | `data/set1.jsonl` .. `data/set6.jsonl` |
+| Offline Service Worker & CI Deploy | `sw.js`, `.github/workflows/deploy.yml` |
+| Question CLI & Line-Index Map | `scripts/q-tool.mjs`, `scripts/build-map.mjs`, `REPO_MAP.json` |
 
-## Memory & Token Rules
-- Read `LESSONS.md` at the start of every task.
-- Never read full files >150 lines (`index.html`, `style.css`, `script.js`, `questions-data.js` are 1,900–6,600+ lines); grep/search symbols first and read targeted line ranges.
-- Ignore everything in `.agentignore`.
+## Mandatory Rules
 
-## Safety & Circuit Breakers
-- NEVER read, print, or commit `.env*`, API keys, or credentials.
-- NEVER install dependencies or alter DB schemas without asking first.
-- **3-STRIKE RULE:** If a test or build fails 3 times in a row, STOP, revert the broken edit, explain what failed, and ask for help.
+1. **NEVER open, read, or grep `data/*.jsonl` directly.** Always use `node scripts/q-tool.mjs get <id>` or `sed -n '<line>p' data/setX.jsonl`.
+2. **Always check `REPO_MAP.json` first** and read only the targeted `startLine`–`endLine` range instead of whole files.
+3. **After any code or question change**, run:
+   - `node scripts/q-tool.mjs validate`
+   - `node scripts/build-map.mjs`
+   - `node --check` on modified `js/*.js` files.
 
-## Workflow & Self-Recheck
-- **Multi-file tasks:** Update `PLAN.md` (including explicit **Blast Radius**: allowed files to edit) and ask 3 clarifying questions before coding.
-- **Contract First:** Verify DB schema / API types (in this repo: `window.CCARF_QUESTION_BANK` item schema, DOM IDs in `index.html`, `localStorage` keys, and `sw.js` `ASSETS`) before writing frontend or backend logic.
-- **Finish Loop:** Run lint/typecheck/tests (`node --check` + browser smoke check) -> review `git diff` -> delete dead code & debug logs -> update `HANDOFF.md`.
+## Commands
+- Dev Server: `python -m http.server 8080`
+- Question Stats: `node scripts/q-tool.mjs stats`
+- Question Lookup: `node scripts/q-tool.mjs get <id>`

@@ -1,0 +1,294 @@
+/* ----------------------------------------------------------------------------
+   7. VISUAL LABS MODULE STYLES
+   ---------------------------------------------------------------------------- */
+.labs-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+@media (min-width: 640px) {
+  .labs-container {
+    padding: 1.75rem 1.5rem 3.5rem;
+  }
+}
+
+.labs-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .labs-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.labs-banner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.speed-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.75rem;
+}
+
+.speed-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  padding: 0 0.25rem;
+}
+
+.speed-btn {
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.32rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.speed-btn:hover {
+  background: var(--green-100);
+  color: var(--text-primary);
+}
+
+.speed-btn.is-active {
+  background: var(--accent-btn-bg);
+  color: var(--on-accent);
+  font-weight: 800;
+}
+
+.lab-tabs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .lab-tabs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .lab-tabs-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.lab-tab {
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lab-tab:hover {
+  background: var(--green-50);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.lab-tab-meta {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--accent-text);
+  letter-spacing: 0.03em;
+}
+
+.lab-tab-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin-top: 0.2rem;
+}
+
+.lab-tab.active {
+  background: var(--accent-btn-bg);
+  color: var(--on-accent);
+  border-color: var(--accent-btn-bg);
+  box-shadow: var(--shadow-sm);
+}
+
+.lab-tab.active .lab-tab-meta {
+  color: var(--on-accent);
+  opacity: 0.9;
+}
+
+/* Lab Animated Nodes */
+.arch-node {
+  transition: transform 0.32s var(--ease-spring), opacity 0.25s ease, box-shadow 0.3s ease, border-color 0.25s ease, background-color 0.25s ease;
+  will-change: transform, opacity;
+}
+
+.arch-node.active-green {
+  border-color: var(--accent-primary) !important;
+  background-color: var(--success-bg) !important;
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: var(--shadow-md);
+}
+
+.arch-node.active-amber {
+  border-color: var(--warn-solid) !important;
+  background-color: var(--warn-bg) !important;
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: var(--shadow-md);
+}
+
+.arch-node.active-red {
+  border-color: var(--danger-solid) !important;
+  background-color: var(--danger-bg) !important;
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes softPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.85; }
+}
+
+.pulse-badge {
+  animation: softPulse 1.6s infinite ease-in-out;
+}
+
+/* Semantic Lab Status Helpers (Theme-Safe) */
+.chip-btn {
+  padding: 0.42rem 0.85rem;
+  border-radius: 0.72rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: all 0.16s ease;
+}
+
+.chip-btn:hover {
+  background: var(--green-50);
+  border-color: var(--green-600);
+}
+
+.chip-btn.is-active {
+  background: var(--accent-btn-bg);
+  color: var(--on-accent);
+  border-color: var(--accent-btn-bg);
+}
+
+.chip-btn.is-trap-active {
+  background: var(--danger-solid);
+  color: var(--danger-solid-fg);
+  border-color: var(--danger-solid);
+}
+
+.status-badge {
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+}
+
+.status-badge.is-ok {
+  background: var(--accent-btn-bg);
+  color: var(--on-accent);
+}
+
+.status-badge.is-bad {
+  background: var(--danger-solid);
+  color: var(--danger-solid-fg);
+}
+
+.tool-chip {
+  padding: 0.5rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-muted);
+  font-family: var(--font-mono);
+  transition: all 0.2s ease;
+}
+
+.tool-chip.is-ok {
+  border: 2px solid var(--green-600);
+  background: var(--success-bg);
+  color: var(--success-fg);
+  font-weight: 700;
+}
+
+.tool-chip.is-warn {
+  border: 2px solid var(--warn-solid);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-weight: 700;
+}
+
+.lab-panel {
+  animation: fadeSlideIn 0.22s var(--ease-smooth);
+}
+
+.lab-callout {
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+}
+
+.lab-callout.is-ok {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-fg);
+}
+
+.lab-callout.is-bad {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-fg);
+}
+
+.lab-callout.is-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
+}
+
+.lab-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s var(--ease-smooth), background-color 0.3s ease;
+  background: var(--green-600);
+}
+
+.lab-progress-bar.is-bad {
+  background: var(--danger-solid);
+}
+

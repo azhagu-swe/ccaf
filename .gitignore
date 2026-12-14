@@ -1,4 +1,6 @@
-.projectmem/events.jsonl
-.projectmem/watch.pid
-.projectmem/watch.log
-.projectmem/structure.json
+.codegraph/
+.projectmem/
+.DS_Store
+node_modules/
+_site/
+ccarf-report*.html

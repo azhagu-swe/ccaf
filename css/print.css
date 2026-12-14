@@ -1,0 +1,76 @@
+@media print {
+  .app-header,
+  .cheat-drawer,
+  .guide-mobile-bar,
+  .guide-sidebar,
+  .drawer-backdrop,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .guide-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  section,
+  article {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #view-guide .searchable-block,
+  .review-card {
+    content-visibility: visible !important;
+    contain: none !important;
+  }
+
+  .flip-card {
+    perspective: none !important;
+    min-height: auto !important;
+  }
+
+  .flip-card-inner,
+  .flip-inner {
+    transform: none !important;
+    min-height: auto !important;
+    display: block !important;
+  }
+
+  .flip-card-front,
+  .flip-card-back,
+  .flip-face {
+    position: static !important;
+    transform: none !important;
+    backface-visibility: visible !important;
+    height: auto !important;
+    margin-bottom: 0.45rem;
+  }
+
+  .flip-card-back {
+    background: #e8f5e9 !important;
+    color: #14532d !important;
+    border: 1px solid #2e7d32 !important;
+  }
+
+  .trap-panel,
+  .fix-panel,
+  .accordion-body {
+    display: block !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  pre.forest-code {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #94a3b8 !important;
+    white-space: pre-wrap !important;
+  }
+}
+

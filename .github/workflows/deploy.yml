@@ -1,0 +1,58 @@
+name: Validate & Deploy CCAR-F PWA to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate Question Bank (360 questions)
+        run: node scripts/q-tool.mjs validate
+
+      - name: Syntax-check JS modules & scripts
+        run: |
+          for f in js/*.js scripts/*.mjs sw.js; do
+            node --check "$f"
+          done
+
+      - name: Stage clean _site/ & inject BUILD_SHA into sw.js
+        run: |
+          mkdir -p _site
+          cp index.html manifest.webmanifest sw.js .nojekyll _site/
+          cp -r css js data locales _site/
+          sed -i "s/__BUILD_SHA__/${{ github.sha }}/g" _site/sw.js
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

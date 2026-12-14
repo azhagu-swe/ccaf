@@ -38,6 +38,12 @@ coverage/
 *.bak
 *.zip
 *.tar.gz
-legacy/
 ccarf-report*.html
 set*.json
+
+# Agent Token-Trap Exclusions
+.codegraph/
+.projectmem/
+docs/archive/
+data/*.jsonl
+REPO_MAP.json

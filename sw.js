@@ -1,18 +1,38 @@
 /* ============================================================================
-   CCAR-F v1.1 Study Suite — Lightweight Offline Service Worker
-   Uses relative URLs so it works on any GitHub Pages subpath (/repo-name/).
+   CCAR-F v1.1 Study Suite — Offline Service Worker
+   Subpath-safe relative URLs · Network-First HTML · Stale-While-Revalidate Assets
    ============================================================================ */
-const CACHE_NAME = "ccarf-suite-v7";
+const CACHE_NAME = "ccaf-__BUILD_SHA__";
 const FONT_CACHE = "ccarf-fonts-v1";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css",
+  "./manifest.webmanifest",
   "./locales/en.js",
   "./locales/ta.js",
-  "./questions-data.js",
-  "./script.js",
-  "./manifest.webmanifest"
+  "./css/tokens.css",
+  "./css/layout.css",
+  "./css/components.css",
+  "./css/labs.css",
+  "./css/print.css",
+  "./js/main.js",
+  "./js/utils.js",
+  "./js/data-meta.js",
+  "./js/i18n.js",
+  "./js/guide.js",
+  "./js/labs.js",
+  "./js/labs-data.js",
+  "./js/practice.js",
+  "./js/practice-store.js",
+  "./js/practice-home.js",
+  "./js/practice-views.js",
+  "./js/practice-report.js",
+  "./data/set1.jsonl",
+  "./data/set2.jsonl",
+  "./data/set3.jsonl",
+  "./data/set4.jsonl",
+  "./data/set5.jsonl",
+  "./data/set6.jsonl"
 ];
 
 self.addEventListener("install", (event) => {
@@ -43,9 +63,7 @@ self.addEventListener("fetch", (event) => {
         cache.match(event.request).then((cached) => {
           const networkFetch = fetch(event.request)
             .then((res) => {
-              if (res && res.ok && res.status === 200) {
-                cache.put(event.request, res.clone());
-              }
+              if (res && res.ok && res.status === 200) cache.put(event.request, res.clone());
               return res;
             })
             .catch(() => cached);
@@ -58,9 +76,10 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
+  const isNavigation = event.request.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/");
+  if (isNavigation) {
+    event.respondWith(
+      fetch(event.request)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -68,8 +87,23 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate for .css, .js, .jsonl, and other same-origin assets
+  event.respondWith(
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((res) => {
+            if (res && res.ok) cache.put(event.request, res.clone());
+            return res;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
+      })
+    )
   );
 });
