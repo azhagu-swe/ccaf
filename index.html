@@ -4,6 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F172A" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ccarf_theme_preference");
+        var resolved = "dark";
+        if (t === "light" || t === "dark" || t === "paper" || t === "abyss") {
+          resolved = t;
+        } else if (t === "system") {
+          resolved = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", resolved);
+        var colors = { light: "#1E293B", dark: "#111318", paper: "#292524", abyss: "#04070D" };
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", colors[resolved] || "#111318");
+        if (localStorage.getItem("ccarf_sidebar_collapsed") === "1") {
+          document.documentElement.setAttribute("data-sidebar-collapsed", "true");
+        }
+        var savedLang = localStorage.getItem("ccarf_lang_preference");
+        var resolvedLang = (savedLang === "en" || savedLang === "ta")
+          ? savedLang
+          : ((navigator.language || "").toLowerCase().indexOf("ta") === 0 ? "ta" : "en");
+        document.documentElement.setAttribute("lang", resolvedLang);
+      } catch (e) {}
+    })();
+  </script>
   <meta name="description" content="Claude Certified Architect – Foundations (CCAR-F v1.1) interactive study guide, visual architecture labs, and 360-question (6-set) practice & exam simulator." />
   <meta property="og:title" content="CCAR-F v1.1 Interactive Study Suite" />
   <meta property="og:description" content="Master Claude Agent SDK, MCP tool design, Claude Code workflows, JSON structured outputs, and context engineering." />
@@ -13,176 +38,274 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="./style.css" />
-  <script defer src="./questions-data.js"></script>
+  <script defer src="./locales/en.js"></script>
+  <script defer src="./locales/ta.js"></script>
   <script defer src="./script.js"></script>
 </head>
 <body>
 
   <!-- =======================================================================
-       GLOBAL STICKY APPLICATION HEADER
+       PERSISTENT COLLAPSIBLE APP SHELL (Sidebar + Topbar + Workspace)
        ======================================================================= -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand-cluster">
-        <div class="brand-mark" aria-hidden="true">
-          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        </div>
-        <div class="brand-text">
-          <div class="brand-title-row">
-            <span class="brand-title">CCAR-F Study Suite</span>
-            <span class="brand-badge" id="headerContextBadge">v1.1 · Master Guide</span>
+  <div class="app-shell">
+    <!-- Mobile Drawer Backdrop -->
+    <div id="mobileDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Collapsible Left App Sidebar (Desktop Rail + Mobile Drawer) -->
+    <aside id="leftSidebar" class="guide-sidebar app-sidebar no-print" aria-label="Primary Workspace &amp; Guide Navigation">
+      <div class="sidebar-head">
+        <div class="sidebar-brand-row">
+          <div class="sidebar-brand-left">
+            <div class="brand-mark" aria-hidden="true">
+              <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <div class="sidebar-brand-text">
+              <span class="brand-title" data-i18n="navigation.brandTitle">CCAR-F.suite</span>
+              <span class="sidebar-brand-sub" data-i18n="navigation.brandSub">Architect Foundations</span>
+            </div>
           </div>
-          <span class="brand-sub">Claude Certified Architect – Foundations</span>
+          <button type="button" id="closeGuideSidebarBtn" class="sidebar-close-btn" aria-label="Close Sidebar">✕</button>
         </div>
+        <button type="button" id="sidebarCollapseBtn" class="sidebar-collapse-btn" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse / Expand Sidebar">
+          <svg fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
       </div>
 
       <!-- Primary Workspace Navigation -->
-      <nav class="suite-tabs" role="tablist" aria-label="Study Suite Modules">
-        <button type="button" role="tab" id="navTabGuide" class="suite-tab is-active" data-suite-tab="guide" aria-selected="true" aria-controls="view-guide">
-          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+      <nav class="suite-tabs sidebar-suite-nav" role="tablist" aria-label="Study Suite Modules">
+        <button type="button" role="tab" id="navTabGuide" class="suite-tab is-active" data-suite-tab="guide" aria-selected="true" aria-controls="view-guide" title="Master Guide">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
-          <span>Master Guide</span>
+          <span class="sidebar-label" data-i18n="navigation.masterGuide">Master Guide</span>
         </button>
-        <button type="button" role="tab" id="navTabLabs" class="suite-tab" data-suite-tab="labs" aria-selected="false" aria-controls="view-labs">
-          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+        <button type="button" role="tab" id="navTabLabs" class="suite-tab" data-suite-tab="labs" aria-selected="false" aria-controls="view-labs" title="Visual Labs">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>Visual Labs</span>
+          <span class="sidebar-label" data-i18n="navigation.visualLabs">Visual Labs</span>
         </button>
-        <button type="button" role="tab" id="navTabPractice" class="suite-tab" data-suite-tab="practice" aria-selected="false" aria-controls="view-practice">
-          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+        <button type="button" role="tab" id="navTabPractice" class="suite-tab" data-suite-tab="practice" aria-selected="false" aria-controls="view-practice" title="Practice Engine">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>Practice Engine</span>
+          <span class="sidebar-label" data-i18n="navigation.practiceEngine">Practice Engine</span>
         </button>
       </nav>
 
-      <!-- Global Utility Controls & Contextual Exam Controls -->
-      <div class="header-utils">
-        <div id="examHeaderControls" class="header-utils hidden"></div>
-        <button type="button" id="toggleCheatBtn" class="btn-header" aria-expanded="false" aria-controls="cheatDrawer">
-          Cheat-Sheet
-        </button>
-        <button type="button" id="themeToggleBtn" class="theme-toggle" aria-label="Switch to dark mode" title="Toggle Light / Dark Theme">
-          <span id="themeToggleIcon" aria-hidden="true"></span>
-          <span id="themeToggleLabel">Dark</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Global Quick Memory Cheat-Sheet Drawer -->
-  <section class="cheat-drawer" id="cheatDrawer" aria-label="Quick Memory Cheat-Sheet"></section>
-
-  <!-- =======================================================================
-       VIEW 1: MASTER PRACTICAL EXAM GUIDE
-       ======================================================================= -->
-  <section id="view-guide" class="suite-view" role="tabpanel" aria-labelledby="navTabGuide">
-    <div class="guide-shell">
-      <!-- Mobile Guide Sub-Bar -->
-      <div class="guide-mobile-bar no-print">
-        <div class="guide-mobile-title">
-          <button type="button" id="openGuideSidebarBtn" class="btn btn-light" aria-label="Open Guide Contents" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;">
-            Contents
-          </button>
-          <span>Master Exam Guide · v1.1</span>
+      <!-- Scrollable Guide Sections & Quick Access -->
+      <div class="sidebar-scroll">
+        <div class="sidebar-search-wrap">
+          <svg class="sidebar-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="sidebarSearchInput"
+            type="search"
+            placeholder="Filter guide..."
+            data-i18n-placeholder="navigation.filterGuidePlaceholder"
+            aria-label="Search Master Guide"
+            class="sidebar-search-input"
+          />
+          <button type="button" id="clearSearchBtn" class="sidebar-search-clear hidden" data-i18n="common.clear">Clear</button>
         </div>
-        <button type="button" data-action="print" class="btn btn-outline" style="padding: 0.35rem 0.7rem; font-size: 0.78rem;">
-          Print / PDF
-        </button>
-      </div>
-
-      <!-- Mobile Drawer Backdrop -->
-      <div id="mobileDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
-
-      <!-- Sticky Left Navigation Sidebar -->
-      <aside id="leftSidebar" class="guide-sidebar no-print" aria-label="Guide Table of Contents">
-        <div class="sidebar-head">
-          <div class="sidebar-head-top">
-            <span class="sidebar-pill">MASTER GUIDE · v1.1</span>
-            <button type="button" id="closeGuideSidebarBtn" class="sidebar-close-btn" aria-label="Close Sidebar">✕</button>
-          </div>
-          <h2 class="sidebar-title">Claude Certified Architect – Foundations</h2>
-          <p class="sidebar-sub">Practical Field Manual &amp; Domain Reference</p>
-
-          <div class="sidebar-search-wrap">
-            <svg class="sidebar-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              id="sidebarSearchInput"
-              type="search"
-              placeholder="Search tasks, hooks, MCP, -p..."
-              aria-label="Search Master Guide"
-              class="sidebar-search-input"
-            />
-            <button type="button" id="clearSearchBtn" class="sidebar-search-clear hidden">Clear</button>
-          </div>
-          <div id="searchMatchStatus" class="search-match-status hidden" role="status">Showing matching sections</div>
-        </div>
+        <div id="searchMatchStatus" class="search-match-status hidden" role="status">Showing matching sections</div>
 
         <nav id="sidebarNav" class="sidebar-nav">
-          <div class="sidebar-group-label">Front-Matter &amp; Strategy</div>
-          <a href="#sec-blueprint" class="nav-link active">1. Official Exam Blueprint (v1.1)</a>
-          <a href="#sec-roadmap" class="nav-link">2. 3-Part Study System</a>
-          <a href="#sec-weights" class="nav-link">3. Domain Weights &amp; 6 Scenarios</a>
+          <div class="sidebar-group-label" data-i18n="navigation.frontMatterGroup">Front-Matter &amp; Strategy</div>
+          <a href="#sec-blueprint" class="nav-link active" data-i18n="navigation.navBlueprint">1. Official Exam Blueprint (v1.1)</a>
+          <a href="#sec-roadmap" class="nav-link" data-i18n="navigation.navRoadmap">2. 3-Part Study System</a>
+          <a href="#sec-weights" class="nav-link" data-i18n="navigation.navWeights">3. Domain Weights &amp; 6 Scenarios</a>
 
-          <div class="sidebar-group-label">5 Core Exam Modules (All Tasks)</div>
+          <div class="sidebar-group-label" data-i18n="navigation.modulesGroup">5 Core Exam Modules</div>
           <a href="#mod-1" class="nav-link">
             <div class="nav-link-row">
-              <span>Module 1: Agentic Architecture</span>
+              <span data-i18n="navigation.mod1Title">Module 1: Agentic Arch</span>
               <span class="nav-weight">27%</span>
             </div>
-            <div class="nav-sub">Tasks 1.1 – 1.7 · Loops, Subagents, Hooks</div>
+            <div class="nav-sub" data-i18n="navigation.mod1Sub">Tasks 1.1 – 1.7 · Hooks &amp; Loops</div>
           </a>
           <a href="#mod-2" class="nav-link">
             <div class="nav-link-row">
-              <span>Module 2: Tool Design &amp; MCP</span>
+              <span data-i18n="navigation.mod2Title">Module 2: Tool &amp; MCP</span>
               <span class="nav-weight">18%</span>
             </div>
-            <div class="nav-sub">Tasks 2.1 – 2.5 · Errors, .mcp.json, Tools</div>
+            <div class="nav-sub" data-i18n="navigation.mod2Sub">Tasks 2.1 – 2.5 · Errors &amp; Scope</div>
           </a>
           <a href="#mod-3" class="nav-link">
             <div class="nav-link-row">
-              <span>Module 3: Claude Code &amp; CI/CD</span>
+              <span data-i18n="navigation.mod3Title">Module 3: Claude Code</span>
               <span class="nav-weight">20%</span>
             </div>
-            <div class="nav-sub">Tasks 3.1 – 3.6 · CLAUDE.md, Skills, -p</div>
+            <div class="nav-sub" data-i18n="navigation.mod3Sub">Tasks 3.1 – 3.6 · CLAUDE.md &amp; -p</div>
           </a>
           <a href="#mod-4" class="nav-link">
             <div class="nav-link-row">
-              <span>Module 4: Prompts &amp; JSON Schema</span>
+              <span data-i18n="navigation.mod4Title">Module 4: Prompts &amp; JSON</span>
               <span class="nav-weight">20%</span>
             </div>
-            <div class="nav-sub">Tasks 4.1 – 4.6 · Nullables, Batch, Reviews</div>
+            <div class="nav-sub" data-i18n="navigation.mod4Sub">Tasks 4.1 – 4.6 · Nullables &amp; Batch</div>
           </a>
           <a href="#mod-5" class="nav-link">
             <div class="nav-link-row">
-              <span>Module 5: Context &amp; Reliability</span>
+              <span data-i18n="navigation.mod5Title">Module 5: Context &amp; Safety</span>
               <span class="nav-weight">15%</span>
             </div>
-            <div class="nav-sub">Tasks 5.1 – 5.6 · Case Facts, Escalation</div>
+            <div class="nav-sub" data-i18n="navigation.mod5Sub">Tasks 5.1 – 5.6 · Facts &amp; Escalation</div>
           </a>
         </nav>
 
-        <div class="sidebar-footer">
-          <button type="button" data-action="print" class="btn btn-light" style="width: 100%; font-size: 0.78rem; padding: 0.48rem;">
-            Print / Save Guide as PDF
+        <div class="sidebar-quick-actions">
+          <div class="sidebar-group-label" data-i18n="navigation.quickAccessGroup">Quick Access</div>
+          <button type="button" id="toggleCheatBtn" class="sidebar-action-row" aria-expanded="false" aria-controls="cheatDrawer">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span class="sidebar-label" data-i18n="navigation.cheatSheet">Cheat-Sheet</span>
           </button>
-          <button type="button" data-action="flip-all-guide" class="btn btn-outline" style="width: 100%; font-size: 0.78rem; padding: 0.48rem; background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.22);">
-            Flip / Unflip All 60 Cards
+          <button type="button" data-action="print" class="sidebar-action-row">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span class="sidebar-label" data-i18n="navigation.printPdf">Print / Save PDF</span>
+          </button>
+          <button type="button" data-action="flip-all-guide" class="sidebar-action-row">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="sidebar-label" data-i18n="navigation.flipAllCards">Flip All 60 Cards</span>
           </button>
         </div>
-      </aside>
+      </div>
 
-      <!-- Main Guide Reading Area -->
-      <main id="mainContentArea" class="guide-main">
+      <!-- Bottom-Docked Theme Mode Card -->
+      <div class="sidebar-footer">
+        <div class="theme-switcher" id="themeSwitcher">
+          <button type="button" id="themeToggleBtn" class="theme-toggle sidebar-theme-card" aria-haspopup="menu" aria-expanded="false" aria-controls="themePickerPopover" aria-label="Choose theme" title="Choose Reading &amp; Study Theme">
+            <span id="themeToggleLabel" class="sidebar-theme-label">Dark Mode</span>
+            <span id="themeToggleIcon" class="sidebar-theme-icon" aria-hidden="true"></span>
+          </button>
+          <div id="themePickerPopover" class="theme-popover" role="menu" aria-label="Appearance &amp; Language Settings" hidden>
+            <div class="theme-popover-head">
+              <span data-i18n="settings.title">Appearance &amp; Language</span>
+              <span class="theme-popover-hint" data-i18n="settings.instantHint">Instant · Zero Flash</span>
+            </div>
+            <div class="theme-swatch-grid">
+              <button type="button" role="menuitemradio" aria-checked="false" class="theme-swatch-card" data-theme-choice="light">
+                <span class="swatch-preview swatch-light" aria-hidden="true">
+                  <span class="swatch-bar"></span>
+                  <span class="swatch-body"><span class="swatch-dot"></span><span class="swatch-lines"></span></span>
+                </span>
+                <span class="swatch-meta">
+                  <span class="swatch-name" data-i18n="settings.themeLight">Light</span>
+                  <span class="swatch-desc" data-i18n="settings.themeLightDesc">Daylight</span>
+                </span>
+                <span class="swatch-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="true" class="theme-swatch-card" data-theme-choice="dark">
+                <span class="swatch-preview swatch-dark" aria-hidden="true">
+                  <span class="swatch-bar"></span>
+                  <span class="swatch-body"><span class="swatch-dot"></span><span class="swatch-lines"></span></span>
+                </span>
+                <span class="swatch-meta">
+                  <span class="swatch-name" data-i18n="settings.themeDark">Dark</span>
+                  <span class="swatch-desc" data-i18n="settings.themeDarkDesc">Studio</span>
+                </span>
+                <span class="swatch-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="false" class="theme-swatch-card" data-theme-choice="paper">
+                <span class="swatch-preview swatch-paper" aria-hidden="true">
+                  <span class="swatch-bar"></span>
+                  <span class="swatch-body"><span class="swatch-dot"></span><span class="swatch-lines"></span></span>
+                </span>
+                <span class="swatch-meta">
+                  <span class="swatch-name" data-i18n="settings.themePaper">Paper</span>
+                  <span class="swatch-desc" data-i18n="settings.themePaperDesc">Warm E-Ink</span>
+                </span>
+                <span class="swatch-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="false" class="theme-swatch-card" data-theme-choice="abyss">
+                <span class="swatch-preview swatch-abyss" aria-hidden="true">
+                  <span class="swatch-bar"></span>
+                  <span class="swatch-body"><span class="swatch-dot"></span><span class="swatch-lines"></span></span>
+                </span>
+                <span class="swatch-meta">
+                  <span class="swatch-name" data-i18n="settings.themeAbyss">Abyss</span>
+                  <span class="swatch-desc" data-i18n="settings.themeAbyssDesc">OLED Deep</span>
+                </span>
+                <span class="swatch-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+            <button type="button" role="menuitemradio" aria-checked="false" class="theme-system-btn" data-theme-choice="system">
+              <span data-i18n="settings.matchSystem">Match OS System (Light / Dark)</span>
+              <span class="swatch-check" aria-hidden="true">✓</span>
+            </button>
+            <div class="settings-lang-section">
+              <div class="settings-lang-label" data-i18n="settings.languageTitle">Language / மொழி</div>
+              <div class="settings-lang-row" role="group" aria-label="Language Selector">
+                <button type="button" role="menuitemradio" aria-checked="true" class="lang-pill-btn is-selected" data-lang-choice="en">
+                  <span>English</span>
+                  <span class="swatch-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" role="menuitemradio" aria-checked="false" class="lang-pill-btn" data-lang-choice="ta">
+                  <span>தமிழ்</span>
+                  <span class="swatch-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace Column -->
+    <div class="workspace-shell">
+      <header class="app-header app-topbar no-print">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" id="openGuideSidebarBtn" class="topbar-menu-btn" aria-label="Open Navigation Menu">
+              <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <span class="topbar-title">CCAR-F.suite</span>
+            <span class="brand-badge" id="headerContextBadge">v1.1 · Master Guide</span>
+          </div>
+
+          <div class="topbar-right">
+            <div id="examHeaderControls" class="header-utils hidden"></div>
+            <div class="topbar-lang-group" role="group" aria-label="Language Switcher">
+              <button type="button" class="topbar-lang-btn is-selected" data-lang-choice="en" aria-pressed="true">EN</button>
+              <button type="button" class="topbar-lang-btn" data-lang-choice="ta" aria-pressed="false">தமிழ்</button>
+            </div>
+            <button type="button" id="topSearchTriggerBtn" class="topbar-search-btn" aria-label="Search guide (Ctrl+K)">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span data-i18n="navigation.topbarSearch">Search...</span>
+              <kbd class="topbar-kbd">⌘ K</kbd>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Global Quick Memory Cheat-Sheet Drawer -->
+      <section class="cheat-drawer" id="cheatDrawer" aria-label="Quick Memory Cheat-Sheet"></section>
+
+      <!-- =======================================================================
+           VIEW 1: MASTER PRACTICAL EXAM GUIDE
+           ======================================================================= -->
+      <section id="view-guide" class="suite-view" role="tabpanel" aria-labelledby="navTabGuide">
+        <!-- Main Guide Reading Area -->
+        <main id="mainContentArea" class="guide-main">
 
 
     <!-- =================================================================== -->
@@ -1565,7 +1688,6 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
       </section>
 
       </main>
-    </div>
   </section>
 
   <!-- =======================================================================
@@ -1576,17 +1698,17 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
       <!-- Labs Intro + Speed Bar -->
       <div class="labs-banner">
         <div class="space-y-1">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Learn by Watching &amp; Testing</span>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-forest-900">6 Interactive Architecture Animations (All 5 Exam Domains)</h1>
-          <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
-            Pick any lab below. Switch between <strong>Exam Trap</strong> and <strong>Winning Architecture</strong>, then click <strong>Auto-Play</strong> or <strong>Next Step</strong> to watch data packets move and see why production rules work.
+          <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700" data-i18n="labs.eyebrow">Learn by Watching &amp; Testing</span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-forest-900" data-i18n="labs.heading">6 Interactive Architecture Animations (All 5 Exam Domains)</h1>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-3xl" data-i18n="labs.subcopy">
+            Pick any lab below. Switch between Exam Trap and Winning Architecture, then click Auto-Play or Next Step to watch data packets move and see why production rules work.
           </p>
         </div>
         <div class="labs-banner-controls">
           <div class="speed-control" role="group" aria-label="Animation Speed">
-            <span class="speed-label">Speed:</span>
-            <button type="button" id="speedSlowBtn" class="speed-btn" data-anim-speed="1800">Slow (Study)</button>
-            <button type="button" id="speedNormalBtn" class="speed-btn is-active" data-anim-speed="1100">Normal</button>
+            <span class="speed-label" data-i18n="labs.speedLabel">Speed:</span>
+            <button type="button" id="speedSlowBtn" class="speed-btn" data-anim-speed="1800" data-i18n="labs.speedSlow">Slow (Study)</button>
+            <button type="button" id="speedNormalBtn" class="speed-btn is-active" data-anim-speed="1100" data-i18n="labs.speedNormal">Normal</button>
           </div>
           <span class="pill pill-green">
             <span class="w-2.5 h-2.5 rounded-full bg-forest-600 pulse-badge" aria-hidden="true"></span>
@@ -1599,27 +1721,27 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
       <div class="lab-tabs-grid" role="tablist" aria-label="Architecture Simulators">
         <button type="button" id="tab-1" class="lab-tab active" data-select-lab="1">
           <div class="lab-tab-meta">LAB 1 · D1 (27%)</div>
-          <div class="lab-tab-name">Agentic Loop &amp; Hooks</div>
+          <div class="lab-tab-name" data-i18n="labs.tab1Name">Agentic Loop &amp; Hooks</div>
         </button>
         <button type="button" id="tab-2" class="lab-tab" data-select-lab="2">
           <div class="lab-tab-meta">LAB 2 · D1 (27%)</div>
-          <div class="lab-tab-name">Subagents &amp; Amnesia</div>
+          <div class="lab-tab-name" data-i18n="labs.tab2Name">Subagents &amp; Amnesia</div>
         </button>
         <button type="button" id="tab-3" class="lab-tab" data-select-lab="3">
           <div class="lab-tab-meta">LAB 3 · D2 (18%)</div>
-          <div class="lab-tab-name">MCP Tools &amp; Errors</div>
+          <div class="lab-tab-name" data-i18n="labs.tab3Name">MCP Tools &amp; Errors</div>
         </button>
         <button type="button" id="tab-4" class="lab-tab" data-select-lab="4">
           <div class="lab-tab-meta">LAB 4 · D3 (20%)</div>
-          <div class="lab-tab-name">Claude Code &amp; CI -p</div>
+          <div class="lab-tab-name" data-i18n="labs.tab4Name">Claude Code &amp; CI -p</div>
         </button>
         <button type="button" id="tab-5" class="lab-tab" data-select-lab="5">
           <div class="lab-tab-meta">LAB 5 · D4 (20%)</div>
-          <div class="lab-tab-name">JSON Schema &amp; Retry</div>
+          <div class="lab-tab-name" data-i18n="labs.tab5Name">JSON Schema &amp; Retry</div>
         </button>
         <button type="button" id="tab-6" class="lab-tab" data-select-lab="6">
           <div class="lab-tab-meta">LAB 6 · D5 (15%)</div>
-          <div class="lab-tab-name">Context &amp; Escalation</div>
+          <div class="lab-tab-name" data-i18n="labs.tab6Name">Context &amp; Escalation</div>
         </button>
       </div>
 
@@ -1633,13 +1755,13 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
 
         <!-- Playback Controls -->
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" data-lab-action="play-l1" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+          <button type="button" data-lab-action="play-l1" data-i18n="labs.autoPlay" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
             ▶ Auto-Play
           </button>
-          <button type="button" data-lab-action="step-l1" class="px-4 py-2 rounded-xl bg-forest-100 hover:bg-emerald-200 text-forest-900 text-xs sm:text-sm font-bold border border-emerald-300 transition">
+          <button type="button" data-lab-action="step-l1" data-i18n="labs.nextStep" class="px-4 py-2 rounded-xl bg-forest-100 hover:bg-emerald-200 text-forest-900 text-xs sm:text-sm font-bold border border-emerald-300 transition">
             ⏭ Next Step
           </button>
-          <button type="button" data-lab-action="reset-l1" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+          <button type="button" data-lab-action="reset-l1" data-i18n="labs.reset" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
             ↺ Reset
           </button>
         </div>
@@ -1743,13 +1865,13 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" data-lab-action="play-l2" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-extrabold transition">
+          <button type="button" data-lab-action="play-l2" data-i18n="labs.autoPlay" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-extrabold transition">
             ▶ Auto-Play
           </button>
-          <button type="button" data-lab-action="step-l2" class="px-4 py-2 rounded-xl bg-forest-100 hover:bg-emerald-200 text-forest-900 text-xs sm:text-sm font-bold border border-emerald-300 transition">
+          <button type="button" data-lab-action="step-l2" data-i18n="labs.nextStep" class="px-4 py-2 rounded-xl bg-forest-100 hover:bg-emerald-200 text-forest-900 text-xs sm:text-sm font-bold border border-emerald-300 transition">
             ⏭ Next Step
           </button>
-          <button type="button" data-lab-action="reset-l2" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+          <button type="button" data-lab-action="reset-l2" data-i18n="labs.reset" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
             ↺ Reset
           </button>
         </div>
@@ -2092,8 +2214,14 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
     <main class="practice-container" id="practiceMain"></main>
   </section>
 
+      <footer class="suite-footer no-print" data-i18n="navigation.footer">
+        CCAR-F v1.1 Interactive Study Suite · Master Guide · Visual Architecture Labs · Practice &amp; Exam Engine
+      </footer>
+    </div>
+  </div>
+
   <!-- =======================================================================
-       SHARED CONFIRMATION MODAL & FOOTER
+       SHARED CONFIRMATION MODAL
        ======================================================================= -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
@@ -2102,9 +2230,5 @@ Disputed Amount: $${caseFacts.disputedAmount.toFixed(2)}
       <div class="modal-actions" id="modalActions"></div>
     </div>
   </div>
-
-  <footer class="suite-footer no-print">
-    CCAR-F v1.1 Interactive Study Suite · Master Guide · Visual Architecture Labs · Practice &amp; Exam Engine
-  </footer>
 </body>
 </html>

@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const QUESTION_BANK = window.CCARF_QUESTION_BANK || {
+  const EMPTY_QUESTION_BANK = {
     set1: [],
     set2: [],
     set3: [],
@@ -15,57 +15,295 @@
     set6: []
   };
 
-  /* --------------------------------------------------------------------------
-     1. THEME MANAGER (Light & Dark Mode with localStorage + System Default)
-     -------------------------------------------------------------------------- */
-  const THEME_KEY = "ccarf_theme_preference";
-  const SUN_SVG = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>';
-  const MOON_SVG = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
+  let questionBankLoadPromise = null;
+  let questionBankIndexed = false;
+  let allLoadedQuestionsCache = [];
+  const questionSetById = new Map();
+  const questionsByDomain = new Map();
+  const domainCountMap = new Map();
 
-  function getSavedTheme() {
+  function getQuestionBank() {
+    return window.CCARF_QUESTION_BANK || EMPTY_QUESTION_BANK;
+  }
+
+  function rebuildQuestionIndex() {
+    const bank = window.CCARF_QUESTION_BANK;
+    if (!bank) return false;
+    if (questionBankIndexed) return true;
+
+    allLoadedQuestionsCache = [];
+    questionSetById.clear();
+    questionsByDomain.clear();
+    domainCountMap.clear();
+
+    for (let i = 0; i < SET_META.length; i++) {
+      const setKey = SET_META[i].key;
+      const list = bank[setKey] || [];
+      for (let j = 0; j < list.length; j++) {
+        const q = list[j];
+        allLoadedQuestionsCache.push(q);
+        questionSetById.set(q.id, setKey);
+        let domList = questionsByDomain.get(q.domain);
+        if (!domList) {
+          domList = [];
+          questionsByDomain.set(q.domain, domList);
+        }
+        domList.push(q);
+        domainCountMap.set(q.domain, (domainCountMap.get(q.domain) || 0) + 1);
+      }
+    }
+
+    questionBankIndexed = true;
+    return true;
+  }
+
+  function ensureQuestionBankLoaded() {
+    if (window.CCARF_QUESTION_BANK) {
+      rebuildQuestionIndex();
+      return Promise.resolve(getQuestionBank());
+    }
+    if (questionBankLoadPromise) return questionBankLoadPromise;
+
+    questionBankLoadPromise = new Promise(function (resolve) {
+      const script = document.createElement("script");
+      script.src = "./questions-data.js";
+      script.async = true;
+      script.onload = function () {
+        rebuildQuestionIndex();
+        resolve(getQuestionBank());
+      };
+      script.onerror = function () {
+        resolve(getQuestionBank());
+      };
+      document.head.appendChild(script);
+    });
+    return questionBankLoadPromise;
+  }
+
+  function prefetchQuestionBank() {
+    if (window.CCARF_QUESTION_BANK || questionBankLoadPromise) return;
+    ensureQuestionBankLoaded();
+  }
+
+  /* --------------------------------------------------------------------------
+     1. I18N ENGINE (English & Tamil) + 4-THEME MANAGER
+     -------------------------------------------------------------------------- */
+  const LANG_KEY = "ccarf_lang_preference";
+  let currentLang = "en";
+
+  function getLocalePack(code) {
+    const locales = window.CCARF_LOCALES || {};
+    return locales[code] || locales.en || {};
+  }
+
+  function resolveLocalePath(obj, key) {
+    if (!obj || !key) return undefined;
+    const parts = key.split(".");
+    let cur = obj;
+    for (let i = 0; i < parts.length; i++) {
+      if (cur && Object.prototype.hasOwnProperty.call(cur, parts[i])) {
+        cur = cur[parts[i]];
+      } else {
+        return undefined;
+      }
+    }
+    return cur;
+  }
+
+  function t(key, vars) {
+    const activePack = getLocalePack(currentLang);
+    const fallbackPack = getLocalePack("en");
+    let val = resolveLocalePath(activePack, key);
+    if (val === undefined) val = resolveLocalePath(fallbackPack, key);
+    if (val === undefined) return key;
+    if (typeof val !== "string") return val;
+    if (!vars) return val;
+    return val.replace(/\{\{(\w+)\}\}/g, function (_, name) {
+      return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : "";
+    });
+  }
+
+  function getSavedLanguage() {
     try {
-      const stored = localStorage.getItem(THEME_KEY);
-      return stored === "dark" || stored === "light" ? stored : null;
+      const stored = localStorage.getItem(LANG_KEY);
+      return stored === "en" || stored === "ta" ? stored : null;
     } catch (e) {
       return null;
     }
   }
 
-  function applyTheme(theme) {
-    const resolved = theme === "dark" ? "dark" : "light";
+  function detectInitialLanguage() {
+    const saved = getSavedLanguage();
+    if (saved) return saved;
+    const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
+    return navLang.indexOf("ta") === 0 ? "ta" : "en";
+  }
+
+  function applyI18nToDom() {
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n");
+      const val = t(key);
+      if (typeof val === "string") el.textContent = val;
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n-placeholder");
+      const val = t(key);
+      if (typeof val === "string") el.setAttribute("placeholder", val);
+    });
+    document.querySelectorAll("[data-lang-choice]").forEach(function (btn) {
+      const isMatch = btn.getAttribute("data-lang-choice") === currentLang;
+      btn.classList.toggle("is-selected", isMatch);
+      if (btn.hasAttribute("aria-checked")) btn.setAttribute("aria-checked", isMatch ? "true" : "false");
+      if (btn.hasAttribute("aria-pressed")) btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+  }
+
+  function applyLanguage(langCode, skipDynamicRefresh) {
+    const locales = window.CCARF_LOCALES || {};
+    currentLang = Object.prototype.hasOwnProperty.call(locales, langCode) ? langCode : "en";
+    document.documentElement.setAttribute("lang", currentLang);
+    cachedCheatGridHtml = null;
+    applyI18nToDom();
+
+    if (!skipDynamicRefresh) {
+      applyTheme(getSavedTheme() || "dark");
+      updateHeaderBadge();
+      renderScenariosAccordion();
+      document.querySelectorAll("#view-guide .module-links-bar").forEach(function (bar) {
+        bar.remove();
+      });
+      injectModuleCrossLinks();
+      const searchInput = document.getElementById("sidebarSearchInput");
+      if (searchInput && searchInput.value.trim()) {
+        applyGuideSearch(searchInput.value);
+      }
+      renderCheatDrawer();
+      if (activeSuite === "practice") renderPracticeAll();
+      else renderPracticeHeaderControls();
+    }
+  }
+
+  function initLanguage() {
+    currentLang = detectInitialLanguage();
+    applyLanguage(currentLang, true);
+
+    document.addEventListener("click", function (e) {
+      const langBtn = e.target.closest("[data-lang-choice]");
+      if (!langBtn) return;
+      const next = langBtn.getAttribute("data-lang-choice");
+      try {
+        localStorage.setItem(LANG_KEY, next);
+      } catch (err) {
+        /* Safe no-op */
+      }
+      applyLanguage(next, false);
+    });
+  }
+
+  const THEME_KEY = "ccarf_theme_preference";
+  const CONTRAST_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"/></svg>';
+
+  const THEME_META = {
+    light: { labelKey: "settings.themeLight", themeColor: "#F8FAFC" },
+    dark: { labelKey: "settings.themeDark", themeColor: "#111318" },
+    paper: { labelKey: "settings.themePaper", themeColor: "#F7F3E8" },
+    abyss: { labelKey: "settings.themeAbyss", themeColor: "#04070D" }
+  };
+
+  function getSavedTheme() {
+    try {
+      const stored = localStorage.getItem(THEME_KEY);
+      if (stored === "light" || stored === "dark" || stored === "paper" || stored === "abyss" || stored === "system") {
+        return stored;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function resolveThemeChoice(choice) {
+    if (choice === "system") {
+      return (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+    }
+    return Object.prototype.hasOwnProperty.call(THEME_META, choice) ? choice : "dark";
+  }
+
+  function applyTheme(choice) {
+    const selected = choice || "dark";
+    const resolved = resolveThemeChoice(selected);
+    const meta = THEME_META[resolved] || THEME_META.dark;
     document.documentElement.setAttribute("data-theme", resolved);
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", meta.themeColor);
 
     const btn = document.getElementById("themeToggleBtn");
     const icon = document.getElementById("themeToggleIcon");
     const lbl = document.getElementById("themeToggleLabel");
+    const resolvedLabel = t(meta.labelKey);
     if (btn && icon && lbl) {
-      if (resolved === "dark") {
-        icon.innerHTML = SUN_SVG;
-        lbl.textContent = "Light";
-        btn.setAttribute("aria-label", "Switch to light mode");
-      } else {
-        icon.innerHTML = MOON_SVG;
-        lbl.textContent = "Dark";
-        btn.setAttribute("aria-label", "Switch to dark mode");
-      }
+      icon.innerHTML = CONTRAST_SVG;
+      lbl.textContent = selected === "system" ? t("settings.themeAuto") : t("settings.themeModeSuffix", { name: resolvedLabel });
+      btn.setAttribute("aria-label", resolvedLabel);
     }
+
+    document.querySelectorAll("[data-theme-choice]").forEach(function (opt) {
+      const isMatch = opt.getAttribute("data-theme-choice") === selected;
+      opt.classList.toggle("is-selected", isMatch);
+      opt.setAttribute("aria-checked", isMatch ? "true" : "false");
+    });
+  }
+
+  function setThemePopoverOpen(open) {
+    const btn = document.getElementById("themeToggleBtn");
+    const popover = document.getElementById("themePickerPopover");
+    if (!btn || !popover) return;
+    popover.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
   function initTheme() {
     applyTheme(getSavedTheme() || "dark");
 
     const btn = document.getElementById("themeToggleBtn");
-    if (btn) {
-      btn.addEventListener("click", function () {
-        const current = document.documentElement.getAttribute("data-theme") || "dark";
-        const next = current === "dark" ? "light" : "dark";
+    const popover = document.getElementById("themePickerPopover");
+    const switcher = document.getElementById("themeSwitcher");
+
+    if (btn && popover) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setThemePopoverOpen(popover.hidden);
+      });
+
+      popover.addEventListener("click", function (e) {
+        const choiceBtn = e.target.closest("[data-theme-choice]");
+        if (!choiceBtn) return;
+        const next = choiceBtn.getAttribute("data-theme-choice");
         try {
           localStorage.setItem(THEME_KEY, next);
-        } catch (e) {
+        } catch (err) {
           /* Safe no-op if storage is restricted */
         }
         applyTheme(next);
+        setThemePopoverOpen(false);
+        btn.focus();
       });
+
+      document.addEventListener("click", function (e) {
+        if (!popover.hidden && switcher && !switcher.contains(e.target)) {
+          setThemePopoverOpen(false);
+        }
+      });
+    }
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: light)");
+      const onOsChange = function () {
+        if (getSavedTheme() === "system") applyTheme("system");
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onOsChange);
+      else if (mq.addListener) mq.addListener(onOsChange);
     }
   }
 
@@ -90,9 +328,16 @@
       .replace(/'/g, "&#39;");
   }
 
+  const RICH_CACHE = new Map();
+  const RICH_CACHE_LIMIT = 3000;
+
   function formatRich(str) {
-    const parts = String(str || "").split(/(`[^`]+`)/g);
-    return parts.map(function (part) {
+    const key = String(str || "");
+    const cached = RICH_CACHE.get(key);
+    if (cached !== undefined) return cached;
+
+    const parts = key.split(/(`[^`]+`)/g);
+    const html = parts.map(function (part) {
       if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
         return "<code>" + escapeHtml(part.slice(1, -1)) + "</code>";
       }
@@ -100,6 +345,10 @@
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/\n/g, "<br>");
     }).join("");
+
+    if (RICH_CACHE.size >= RICH_CACHE_LIMIT) RICH_CACHE.clear();
+    RICH_CACHE.set(key, html);
+    return html;
   }
 
   function formatSeconds(sec) {
@@ -157,18 +406,18 @@
     const badge = document.getElementById("headerContextBadge");
     if (!badge) return;
     if (activeSuite === "guide") {
-      badge.textContent = "v1.1 · Master Guide";
+      badge.textContent = t("navigation.badgeGuide");
     } else if (activeSuite === "labs") {
-      badge.textContent = "v1.1 · Visual Labs";
+      badge.textContent = t("navigation.badgeLabs");
     } else {
       if (appState.view === "learning") {
-        badge.textContent = (appState.customLabel || getSetTitle(appState.activeSetKey)) + " · Learning";
+        badge.textContent = t("navigation.badgeLearning", { label: appState.customLabel || getSetTitle(appState.activeSetKey) });
       } else if (appState.view === "exam") {
-        badge.textContent = getSetTitle(appState.activeSetKey) + " · Exam";
+        badge.textContent = t("navigation.badgeExam", { label: getSetTitle(appState.activeSetKey) });
       } else if (appState.view === "report") {
-        badge.textContent = getSetTitle(appState.activeSetKey) + " · Report";
+        badge.textContent = t("navigation.badgeReport", { label: getSetTitle(appState.activeSetKey) });
       } else {
-        badge.textContent = "v1.1 · Practice Engine";
+        badge.textContent = t("navigation.badgePractice");
       }
     }
   }
@@ -194,7 +443,21 @@
     });
 
     if (valid === "practice") {
-      renderPracticeAll();
+      if (!opts.skipPracticeRender) {
+        if (window.CCARF_QUESTION_BANK) {
+          rebuildQuestionIndex();
+          renderPracticeAll();
+        } else {
+          renderPracticeHeaderControls();
+          const main = document.getElementById("practiceMain");
+          if (main) {
+            main.innerHTML = '<section class="card"><p style="color: var(--text-muted);">' + escapeHtml(t("practice.loadingEngine")) + "</p></section>";
+          }
+          ensureQuestionBankLoaded().then(function () {
+            if (activeSuite === "practice") renderPracticeAll();
+          });
+        }
+      }
     } else {
       renderPracticeHeaderControls();
     }
@@ -205,7 +468,7 @@
       window.history.replaceState(null, "", "#" + valid);
     }
     if (!opts.skipScroll) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
   }
 
@@ -281,8 +544,8 @@
       const bar = document.createElement("div");
       bar.className = "module-links-bar no-print";
       bar.innerHTML = cfg.labs.map(function (lab) {
-        return `<button type="button" class="module-link-pill" data-jump-lab="${lab.id}">▶ Watch ${escapeHtml(lab.label)}</button>`;
-      }).join("") + `<button type="button" class="module-link-pill" data-drill-domain="${cfg.domain}">${UI_ICON.target} Drill Domain ${cfg.domain} Questions →</button>`;
+        return `<button type="button" class="module-link-pill" data-jump-lab="${lab.id}">${escapeHtml(t("guide.watchLab", { label: lab.label }))}</button>`;
+      }).join("") + `<button type="button" class="module-link-pill" data-drill-domain="${cfg.domain}">${UI_ICON.target} ${escapeHtml(t("guide.drillDomain", { domain: cfg.domain }))}</button>`;
 
       firstHeader.insertAdjacentElement("afterend", bar);
     });
@@ -300,14 +563,14 @@
               <h4 class="font-extrabold text-sm sm:text-base text-forest-950 mt-0.5">${escapeHtml(s.title)}</h4>
             </div>
             <span id="scen-chev-${s.num}" class="text-xs font-extrabold text-forest-800 bg-white px-2.5 py-1 rounded-lg border border-emerald-200 shrink-0">
-              Details ▼
+              ${escapeHtml(t("common.details"))}
             </span>
           </button>
           <div id="scen-body-${s.num}" class="accordion-body hidden px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-700 space-y-2 border-t border-emerald-100 bg-white">
             <p class="leading-relaxed">${escapeHtml(s.desc)}</p>
-            <div class="text-xs"><strong class="text-forest-900">Key Tools:</strong> <code>${escapeHtml(s.tools)}</code></div>
+            <div class="text-xs"><strong class="text-forest-900">${escapeHtml(t("guide.toolsInvolved"))}</strong> <code>${escapeHtml(s.tools)}</code></div>
             <div class="p-2.5 rounded-xl bg-forest-100 text-forest-950 text-xs font-semibold">
-              <strong>#1 Exam Watch-Out:</strong> ${escapeHtml(s.watchOut)}
+              <strong>${escapeHtml(t("guide.examWatchOut"))}</strong> ${escapeHtml(s.watchOut)}
             </div>
           </div>
         </div>
@@ -321,25 +584,44 @@
     if (!body || !chev) return;
     const isHidden = body.classList.contains("hidden");
     body.classList.toggle("hidden", !isHidden);
-    chev.textContent = isHidden ? "Hide ▲" : "Details ▼";
+    chev.textContent = isHidden ? t("common.hide") : t("common.details");
     if (btnEl) btnEl.setAttribute("aria-expanded", isHidden ? "true" : "false");
   }
 
-  function filterGuideContent(rawQuery) {
+  let guideSearchIndex = null;
+  let pendingSearchRaf = 0;
+
+  function ensureGuideSearchIndex() {
+    if (guideSearchIndex) return guideSearchIndex;
+    const guideMain = document.getElementById("mainContentArea");
+    if (!guideMain) return null;
+
+    const blocks = Array.prototype.map.call(guideMain.querySelectorAll(".searchable-block"), function (el) {
+      return { el: el, text: el.textContent.toLowerCase() };
+    });
+    const tasks = Array.prototype.map.call(guideMain.querySelectorAll(".searchable-task"), function (el) {
+      return { el: el, text: el.textContent.toLowerCase() };
+    });
+    guideSearchIndex = { blocks: blocks, tasks: tasks };
+    return guideSearchIndex;
+  }
+
+  function applyGuideSearch(rawQuery) {
     const query = rawQuery.trim().toLowerCase();
     const clearBtn = document.getElementById("clearSearchBtn");
     const statusEl = document.getElementById("searchMatchStatus");
-    const guideMain = document.getElementById("mainContentArea");
-    if (!guideMain || !clearBtn || !statusEl) return;
-
-    const blocks = guideMain.querySelectorAll(".searchable-block");
-    const tasks = guideMain.querySelectorAll(".searchable-task");
+    const idx = ensureGuideSearchIndex();
+    if (!idx || !clearBtn || !statusEl) return;
 
     if (!query) {
       clearBtn.classList.add("hidden");
       statusEl.classList.add("hidden");
-      blocks.forEach(function (b) { b.classList.remove("search-hidden"); });
-      tasks.forEach(function (t) { t.classList.remove("search-hidden", "is-search-match"); });
+      for (let i = 0; i < idx.blocks.length; i++) {
+        idx.blocks[i].el.classList.remove("search-hidden");
+      }
+      for (let j = 0; j < idx.tasks.length; j++) {
+        idx.tasks[j].el.classList.remove("search-hidden", "is-search-match");
+      }
       return;
     }
 
@@ -347,21 +629,31 @@
     statusEl.classList.remove("hidden");
 
     let visibleSections = 0;
-    blocks.forEach(function (block) {
-      const match = block.textContent.toLowerCase().includes(query);
-      block.classList.toggle("search-hidden", !match);
+    for (let i = 0; i < idx.blocks.length; i++) {
+      const item = idx.blocks[i];
+      const match = item.text.indexOf(query) !== -1;
+      item.el.classList.toggle("search-hidden", !match);
       if (match) visibleSections += 1;
-    });
+    }
 
     let matchedTasks = 0;
-    tasks.forEach(function (task) {
-      const match = task.textContent.toLowerCase().includes(query);
-      task.classList.toggle("search-hidden", !match);
-      task.classList.toggle("is-search-match", match);
+    for (let j = 0; j < idx.tasks.length; j++) {
+      const taskItem = idx.tasks[j];
+      const match = taskItem.text.indexOf(query) !== -1;
+      taskItem.el.classList.toggle("search-hidden", !match);
+      taskItem.el.classList.toggle("is-search-match", match);
       if (match) matchedTasks += 1;
-    });
+    }
 
-    statusEl.textContent = "Found " + visibleSections + " section(s) & " + matchedTasks + " task statement(s)";
+    statusEl.textContent = t("guide.searchFound", { sections: visibleSections, tasks: matchedTasks });
+  }
+
+  function filterGuideContent(rawQuery) {
+    if (pendingSearchRaf) cancelAnimationFrame(pendingSearchRaf);
+    pendingSearchRaf = requestAnimationFrame(function () {
+      pendingSearchRaf = 0;
+      applyGuideSearch(rawQuery);
+    });
   }
 
   function switchTrapTab(modPrefix, mode) {
@@ -392,7 +684,7 @@
     const textToCopy = codeEl.innerText;
     const origLabel = btnEl.textContent;
     const markCopied = function () {
-      btnEl.textContent = "Copied ✓";
+      btnEl.textContent = t("common.copied");
       btnEl.classList.add("is-copied");
       setTimeout(function () {
         btnEl.textContent = origLabel;
@@ -434,6 +726,55 @@
     });
   }
 
+  const SIDEBAR_COLLAPSE_KEY = "ccarf_sidebar_collapsed";
+
+  function setSidebarCollapsed(collapsed) {
+    const sidebar = document.getElementById("leftSidebar");
+    const btn = document.getElementById("sidebarCollapseBtn");
+    if (collapsed) {
+      document.documentElement.setAttribute("data-sidebar-collapsed", "true");
+    } else {
+      document.documentElement.removeAttribute("data-sidebar-collapsed");
+    }
+    if (sidebar) sidebar.classList.toggle("is-collapsed", !!collapsed);
+    if (btn) {
+      btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      btn.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    }
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSE_KEY, collapsed ? "1" : "0");
+    } catch (e) {}
+  }
+
+  function initSidebarCollapse() {
+    let savedCollapsed = false;
+    try {
+      savedCollapsed = localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "1";
+    } catch (e) {}
+    setSidebarCollapsed(savedCollapsed);
+
+    const btn = document.getElementById("sidebarCollapseBtn");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        const isCurrentlyCollapsed = document.documentElement.getAttribute("data-sidebar-collapsed") === "true";
+        setSidebarCollapsed(!isCurrentlyCollapsed);
+      });
+    }
+  }
+
+  function focusGuideSearch() {
+    if (activeSuite !== "guide") {
+      setSuite("guide", { skipScroll: true });
+    }
+    if (window.innerWidth < 1024) {
+      setGuideSidebarOpen(true);
+    } else {
+      setSidebarCollapsed(false);
+    }
+    const input = document.getElementById("sidebarSearchInput");
+    if (input) input.focus();
+  }
+
   function setGuideSidebarOpen(open) {
     const sidebar = document.getElementById("leftSidebar");
     const backdrop = document.getElementById("mobileDrawerBackdrop");
@@ -444,22 +785,63 @@
 
   function setupScrollSpy() {
     const sectionIds = ["sec-blueprint", "sec-roadmap", "sec-weights", "mod-1", "mod-2", "mod-3", "mod-4", "mod-5"];
-    const navLinks = document.querySelectorAll("#sidebarNav .nav-link");
+    const linkById = new Map();
+    document.querySelectorAll("#sidebarNav .nav-link").forEach(function (link) {
+      const href = link.getAttribute("href");
+      if (href && href.charAt(0) === "#") linkById.set(href.slice(1), link);
+    });
 
-    window.addEventListener("scroll", function () {
-      if (activeSuite !== "guide") return;
-      let currentId = sectionIds[0];
-      const scrollPos = window.scrollY + 150;
+    let lastActiveId = sectionIds[0];
+    function setActiveNav(nextId) {
+      if (!nextId || nextId === lastActiveId) return;
+      const prevLink = linkById.get(lastActiveId);
+      const nextLink = linkById.get(nextId);
+      if (prevLink) prevLink.classList.remove("active");
+      if (nextLink) nextLink.classList.add("active");
+      lastActiveId = nextId;
+    }
+
+    if ("IntersectionObserver" in window) {
+      const visibleSet = new Set();
+      const observer = new IntersectionObserver(function (entries) {
+        if (activeSuite !== "guide") return;
+        for (let i = 0; i < entries.length; i++) {
+          const entry = entries[i];
+          if (entry.isIntersecting) visibleSet.add(entry.target.id);
+          else visibleSet.delete(entry.target.id);
+        }
+        for (let j = 0; j < sectionIds.length; j++) {
+          const id = sectionIds[j];
+          const el = document.getElementById(id);
+          if (visibleSet.has(id) && el && !el.classList.contains("search-hidden")) {
+            setActiveNav(id);
+            return;
+          }
+        }
+      }, { rootMargin: "-135px 0px -60% 0px", threshold: 0 });
 
       sectionIds.forEach(function (id) {
         const el = document.getElementById(id);
-        if (el && !el.classList.contains("search-hidden") && el.offsetTop <= scrollPos) {
-          currentId = id;
-        }
+        if (el) observer.observe(el);
       });
+      return;
+    }
 
-      navLinks.forEach(function (link) {
-        link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
+    let scrollRaf = 0;
+    window.addEventListener("scroll", function () {
+      if (activeSuite !== "guide" || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(function () {
+        scrollRaf = 0;
+        let currentId = sectionIds[0];
+        const scrollPos = window.scrollY + 150;
+        for (let i = 0; i < sectionIds.length; i++) {
+          const id = sectionIds[i];
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains("search-hidden") && el.offsetTop <= scrollPos) {
+            currentId = id;
+          }
+        }
+        setActiveNav(currentId);
       });
     }, { passive: true });
   }
@@ -471,6 +853,7 @@
 
     const searchInput = document.getElementById("sidebarSearchInput");
     if (searchInput) {
+      searchInput.addEventListener("focus", ensureGuideSearchIndex, { once: true });
       searchInput.addEventListener("input", function (e) {
         filterGuideContent(e.target.value);
       });
@@ -494,6 +877,7 @@
 
     document.querySelectorAll("#sidebarNav .nav-link").forEach(function (link) {
       link.addEventListener("click", function () {
+        if (activeSuite !== "guide") setSuite("guide", { skipScroll: true });
         if (window.innerWidth < 1024) setGuideSidebarOpen(false);
       });
     });
@@ -511,8 +895,16 @@
         const drillDomBtn = e.target.closest("[data-drill-domain]");
         if (drillDomBtn) {
           const domId = Number(drillDomBtn.getAttribute("data-drill-domain"));
-          setSuite("practice");
-          launchDomainDrill(domId);
+          if (window.CCARF_QUESTION_BANK) {
+            rebuildQuestionIndex();
+            setSuite("practice", { skipPracticeRender: true });
+            launchDomainDrill(domId);
+          } else {
+            setSuite("practice");
+            ensureQuestionBankLoaded().then(function () {
+              if (activeSuite === "practice") launchDomainDrill(domId);
+            });
+          }
           return;
         }
         const scenBtn = e.target.closest("[data-scenario-toggle]");
@@ -1152,30 +1544,33 @@
     if (appState.activeSetKey === "__custom__" && Array.isArray(appState.customQuestions)) {
       return appState.customQuestions;
     }
-    return QUESTION_BANK[appState.activeSetKey] || [];
+    return getQuestionBank()[appState.activeSetKey] || [];
   }
 
   function getAllLoadedQuestions() {
-    let all = [];
-    SET_META.forEach(function (meta) {
-      const list = QUESTION_BANK[meta.key] || [];
-      if (list.length) all = all.concat(list);
-    });
-    return all;
+    if (!questionBankIndexed && window.CCARF_QUESTION_BANK) {
+      rebuildQuestionIndex();
+    }
+    return allLoadedQuestionsCache;
   }
 
+  let progressCache = null;
+
   function loadProgress() {
+    if (progressCache !== null) return progressCache;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : {};
+      progressCache = raw ? JSON.parse(raw) : {};
     } catch (e) {
-      return {};
+      progressCache = {};
     }
+    return progressCache;
   }
 
   function saveProgress(data) {
+    progressCache = data || {};
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progressCache));
     } catch (e) {
       /* Safe no-op */
     }
@@ -1204,21 +1599,22 @@
 
   function getMissedQuestions() {
     const allProg = loadProgress();
-    const missedIdSet = {};
+    const missedIds = new Set();
     Object.keys(allProg).forEach(function (k) {
       const p = allProg[k] || {};
       const checked = p.learningChecked || {};
       const correct = p.learningCorrect || {};
       Object.keys(checked).forEach(function (qid) {
-        if (!correct[qid]) missedIdSet[Number(qid)] = true;
+        if (!correct[qid]) missedIds.add(Number(qid));
       });
       const examMissed = p.examMissedIds || {};
       Object.keys(examMissed).forEach(function (qid) {
-        if (examMissed[qid]) missedIdSet[Number(qid)] = true;
+        if (examMissed[qid]) missedIds.add(Number(qid));
       });
     });
+    if (missedIds.size === 0) return [];
     return getAllLoadedQuestions().filter(function (q) {
-      return !!missedIdSet[q.id];
+      return missedIds.has(q.id);
     });
   }
 
@@ -1259,6 +1655,8 @@
   /* --------------------------------------------------------------------------
      7. GLOBAL CHEAT-SHEET DRAWER
      -------------------------------------------------------------------------- */
+  let cachedCheatGridHtml = null;
+
   function renderCheatDrawer() {
     const drawer = document.getElementById("cheatDrawer");
     const btn = document.getElementById("toggleCheatBtn");
@@ -1266,7 +1664,10 @@
 
     drawer.className = "cheat-drawer" + (appState.cheatOpen ? " open" : "");
     if (btn) {
-      btn.textContent = appState.cheatOpen ? "Hide Cheat-Sheet" : "Cheat-Sheet";
+      const labelSpan = btn.querySelector(".sidebar-label");
+      const labelText = appState.cheatOpen ? t("navigation.hideCheatSheet") : t("navigation.cheatSheet");
+      if (labelSpan) labelSpan.textContent = labelText;
+      else btn.textContent = labelText;
       btn.classList.toggle("is-active", appState.cheatOpen);
       btn.setAttribute("aria-expanded", appState.cheatOpen ? "true" : "false");
     }
@@ -1276,17 +1677,21 @@
       return;
     }
 
+    if (cachedCheatGridHtml === null) {
+      const sheetItems = t("cheatSheet.items");
+      const list = Array.isArray(sheetItems) ? sheetItems : CHEAT_SHEET;
+      cachedCheatGridHtml = list.map(function (c) {
+        return `<div class="cheat-item"><span class="cheat-tag">${escapeHtml(c.tag)}</span><div>${formatRich(c.text)}</div></div>`;
+      }).join("");
+    }
+
     drawer.innerHTML = `
       <div class="cheat-inner">
         <div class="cheat-head">
-          <h2>Quick Memory Cheat-Sheet &amp; 1-Line Exam Mnemonics</h2>
-          <button class="btn btn-light" id="closeCheatBtn" type="button">Close Drawer</button>
+          <h2>${escapeHtml(t("cheatSheet.heading"))}</h2>
+          <button class="btn btn-light" id="closeCheatBtn" type="button">${escapeHtml(t("cheatSheet.closeDrawer"))}</button>
         </div>
-        <div class="cheat-grid">
-          ${CHEAT_SHEET.map(function (c) {
-            return `<div class="cheat-item"><span class="cheat-tag">${escapeHtml(c.tag)}</span><div>${formatRich(c.text)}</div></div>`;
-          }).join("")}
-        </div>
+        <div class="cheat-grid">${cachedCheatGridHtml}</div>
       </div>
     `;
 
@@ -1316,14 +1721,14 @@
     container.classList.remove("hidden");
 
     if (appState.view === "learning" || appState.view === "report") {
-      container.innerHTML = `<button class="btn-header" id="exitToHomeBtn" type="button">Dashboard</button>`;
+      container.innerHTML = `<button class="btn-header" id="exitToHomeBtn" type="button">${escapeHtml(t("navigation.dashboardBtn"))}</button>`;
     } else if (appState.view === "exam") {
       const sec = appState.exam.remainingSec;
       const warnCls = sec <= 300 ? "warning-red" : (sec <= 900 ? "warning-amber" : "");
       container.innerHTML = `
-        <div class="timer-pill ${warnCls}" id="examTimerPill" aria-live="polite">Time: ${formatSeconds(sec)}</div>
-        <button class="btn-header-solid" id="headerSubmitExamBtn" type="button">Submit Exam</button>
-        <button class="btn-header" id="exitExamBtn" type="button">Exit</button>
+        <div class="timer-pill ${warnCls}" id="examTimerPill" aria-live="polite">${escapeHtml(t("practice.timePrefix", { time: formatSeconds(sec) }))}</div>
+        <button class="btn-header-solid" id="headerSubmitExamBtn" type="button">${escapeHtml(t("navigation.submitExamBtn"))}</button>
+        <button class="btn-header" id="exitExamBtn" type="button">${escapeHtml(t("navigation.exitBtn"))}</button>
       `;
     }
 
@@ -1339,12 +1744,12 @@
     if (exitExamBtn) {
       exitExamBtn.addEventListener("click", function () {
         openModal(
-          "Pause or Discard Exam?",
-          "<p>Your answers are auto-saved in this browser. Return to Dashboard to pause (and resume later) or discard this attempt.</p>",
+          t("modals.pauseExamTitle"),
+          t("modals.pauseExamBody"),
           [
-            { label: "Keep Testing", cls: "btn-light" },
+            { label: t("modals.keepTesting"), cls: "btn-light" },
             {
-              label: "Pause & Dashboard",
+              label: t("modals.pauseAndDashboard"),
               cls: "btn-outline",
               onClick: function () {
                 saveActiveExamSnapshot();
@@ -1354,7 +1759,7 @@
               }
             },
             {
-              label: "Discard Attempt",
+              label: t("modals.discardAttempt"),
               cls: "btn-danger",
               onClick: function () {
                 clearActiveExamSnapshot();
@@ -1389,51 +1794,56 @@
   }
 
   function launchDomainDrill(domainId) {
+    if (!questionBankIndexed && window.CCARF_QUESTION_BANK) rebuildQuestionIndex();
     const dom = DOMAINS[domainId];
-    const items = getAllLoadedQuestions().filter(function (q) { return q.domain === domainId; });
-    launchCustomDrill("Domain " + domainId + " Drill (" + dom.weight + "%)", items);
+    const items = (questionsByDomain.get(domainId) || []).slice();
+    launchCustomDrill(t("practice.domainDrillTitle", { id: domainId, weight: dom.weight }), items);
   }
 
   function launchMissedDrill() {
     const missed = getMissedQuestions();
-    launchCustomDrill("Missed Questions Review (" + missed.length + ")", missed);
+    launchCustomDrill(t("practice.missedDrillTitle", { count: missed.length }), missed);
   }
 
   function renderPracticeHome() {
     const main = document.getElementById("practiceMain");
     if (!main) return;
 
+    if (!questionBankIndexed && window.CCARF_QUESTION_BANK) rebuildQuestionIndex();
+    const bank = getQuestionBank();
     const savedExam = loadActiveExamSnapshot();
     let resumeBannerHtml = "";
-    if (savedExam && savedExam.setKey && (QUESTION_BANK[savedExam.setKey] || []).length > 0) {
+    if (savedExam && savedExam.setKey && (bank[savedExam.setKey] || []).length > 0) {
       const answeredLen = Object.keys(savedExam.answers || {}).filter(function (k) {
         return (savedExam.answers[k] || []).length > 0;
       }).length;
       const leftSec = Math.max(0, Math.ceil((savedExam.endTime - Date.now()) / 1000));
       const setTitle = getSetTitle(savedExam.setKey);
+      const timerStatusText = leftSec > 0
+        ? t("practice.timerRemaining", { time: formatSeconds(leftSec) })
+        : t("practice.timerExpired");
       resumeBannerHtml = `
         <div class="resume-banner" role="region" aria-label="In-progress exam session">
           <div class="resume-banner-info">
-            <strong>In-Progress Exam Saved: ${escapeHtml(setTitle)}</strong>
-            <p>${answeredLen} question(s) answered · ${leftSec > 0 ? formatSeconds(leftSec) + " remaining on timer" : "Timer expired — ready to grade"}</p>
+            <strong>${escapeHtml(t("practice.resumeSavedTitle", { title: setTitle }))}</strong>
+            <p>${escapeHtml(t("practice.resumeSavedMeta", { answered: answeredLen, timer: timerStatusText }))}</p>
           </div>
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            <button type="button" class="btn btn-outline" id="discardSavedExamBtn">Discard</button>
-            <button type="button" class="btn btn-primary" id="resumeSavedExamBtn">${leftSec > 0 ? "Resume Exam" : "Grade Exam"}</button>
+            <button type="button" class="btn btn-outline" id="discardSavedExamBtn">${escapeHtml(t("practice.discard"))}</button>
+            <button type="button" class="btn btn-primary" id="resumeSavedExamBtn">${escapeHtml(leftSec > 0 ? t("practice.resumeExam") : t("practice.gradeExam"))}</button>
           </div>
         </div>
       `;
     }
 
-    const allLoaded = getAllLoadedQuestions();
     const missedList = getMissedQuestions();
 
     const domainDrillsHtml = Object.values(DOMAINS).map(function (d) {
-      const count = allLoaded.filter(function (q) { return q.domain === d.id; }).length;
+      const count = domainCountMap.get(d.id) || 0;
       return `
         <button type="button" class="drill-chip" data-home-drill-domain="${d.id}" ${count === 0 ? "disabled" : ""}>
-          <span class="drill-chip-title">Domain ${d.id}: ${escapeHtml(d.name)}</span>
-          <span class="drill-chip-meta">${count} Questions · ${d.weight}% Exam Weight</span>
+          <span class="drill-chip-title">${escapeHtml(t("practice.domainTitle", { id: d.id, name: d.name }))}</span>
+          <span class="drill-chip-meta">${escapeHtml(t("practice.domainMeta", { count: count, weight: d.weight }))}</span>
         </button>
       `;
     }).join("");
@@ -1447,16 +1857,16 @@
             <div class="flip-face flip-front">
               <div>
                 <div class="flip-weight">${d.weight}%</div>
-                <div class="flip-title">Domain ${d.id}: ${escapeHtml(d.name)}</div>
+                <div class="flip-title">${escapeHtml(t("practice.domainTitle", { id: d.id, name: d.name }))}</div>
               </div>
-              <div class="flip-hint">~${d.targetCount} Questions per Exam · Click to flip</div>
+              <div class="flip-hint">${escapeHtml(t("practice.targetExamHint", { count: d.targetCount }))}</div>
             </div>
             <div class="flip-face flip-back">
               <div>
-                <strong style="color: var(--green-700);">Memory Hook (Domain ${d.id}):</strong>
+                <strong style="color: var(--green-700);">${escapeHtml(t("practice.memoryHookDomain", { id: d.id }))}</strong>
                 <p style="margin-top: 0.35rem;">${formatRich(d.hook)}</p>
               </div>
-              <div class="flip-hint">Click to flip back</div>
+              <div class="flip-hint">${escapeHtml(t("practice.flipBackHint"))}</div>
             </div>
           </div>
         </div>
@@ -1475,16 +1885,16 @@
                 <div class="flip-title" style="margin-top: 0.45rem;">${escapeHtml(s.title)}</div>
                 <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.35rem;">${formatRich(s.context)}</p>
               </div>
-              <div class="flip-hint">Click to reveal key tools &amp; memory hook</div>
+              <div class="flip-hint">${escapeHtml(t("practice.flipRevealHint"))}</div>
             </div>
             <div class="flip-face flip-back">
               <div>
-                <strong style="color: var(--green-700);">Tools:</strong>
+                <strong style="color: var(--green-700);">${escapeHtml(t("practice.toolsLabel"))}</strong>
                 <div style="margin: 0.2rem 0 0.45rem;">${formatRich(s.tools)}</div>
-                <strong style="color: var(--green-700);">Memory Hook:</strong>
+                <strong style="color: var(--green-700);">${escapeHtml(t("practice.memoryHookLabel"))}</strong>
                 <p style="margin-top: 0.2rem;">${formatRich(s.hook)}</p>
               </div>
-              <div class="flip-hint">Click to flip back</div>
+              <div class="flip-hint">${escapeHtml(t("practice.flipBackHint"))}</div>
             </div>
           </div>
         </div>
@@ -1492,7 +1902,7 @@
     }).join("");
 
     const setsHtml = SET_META.map(function (meta) {
-      const list = QUESTION_BANK[meta.key] || [];
+      const list = bank[meta.key] || [];
       const count = list.length;
       const prog = getSetProgress(meta.key);
       const learnedCount = Object.keys(prog.learningChecked || {}).length;
@@ -1500,12 +1910,12 @@
         ? (prog.bestRawPct !== null ? Math.max(prog.bestRawPct, Math.round((learnedCount / count) * 100)) : Math.round((learnedCount / count) * 100))
         : 0;
       const bestText = prog.bestScaledScore !== null
-        ? "Best Exam: " + prog.bestScaledScore + " / 1,000 (" + (prog.lastPassed ? "PASS" : "PRACTICE") + ")"
-        : "Best Exam: Not taken yet";
+        ? t("practice.bestExamValue", { score: prog.bestScaledScore, status: t(prog.lastPassed ? "common.pass" : "common.practice") })
+        : t("practice.bestExamNone");
 
       const statusPill = count > 0
-        ? `<span class="pill pill-solid">${count} / 60 Ready</span>`
-        : `<span class="pill pill-amber">Placeholder (0 / 60)</span>`;
+        ? `<span class="pill pill-solid">${escapeHtml(t("common.ready", { count: count }))}</span>`
+        : `<span class="pill pill-amber">${escapeHtml(t("common.placeholder"))}</span>`;
 
       return `
         <article class="set-card ${count > 0 ? "ready" : ""}">
@@ -1519,7 +1929,7 @@
           <div>
             <div class="set-meta-row" style="justify-content: space-between; margin-bottom: 0.35rem;">
               <span><strong>${escapeHtml(bestText)}</strong></span>
-              <span>Learned: ${learnedCount}/${count || 60}</span>
+              <span>${escapeHtml(t("practice.learnedProgress", { done: learnedCount, total: count || 60 }))}</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width: ${pct}%;"></div>
@@ -1529,8 +1939,8 @@
             <span class="pill pill-green">D1:16 · D2:11 · D3:12 · D4:12 · D5:9</span>
           </div>
           <div class="set-actions">
-            <button class="btn btn-light" type="button" data-launch="learning" data-set="${meta.key}">Start Learning Mode</button>
-            <button class="btn btn-primary" type="button" data-launch="exam" data-set="${meta.key}">Start Exam Mode</button>
+            <button class="btn btn-light" type="button" data-launch="learning" data-set="${meta.key}">${escapeHtml(t("practice.startLearning"))}</button>
+            <button class="btn btn-primary" type="button" data-launch="exam" data-set="${meta.key}">${escapeHtml(t("practice.startExam"))}</button>
           </div>
         </article>
       `;
@@ -1542,172 +1952,99 @@
       <section class="hero">
         <div class="hero-top">
           <div>
-            <h1>CCAR-F Interactive Practice &amp; Exam Engine</h1>
-            <p>Drill Claude Agent SDK, MCP tool design, Claude Code workflows, JSON structured outputs, and context engineering across Learning Mode, Domain Drills, and 120-minute Exam Simulations.</p>
+            <h1>${escapeHtml(t("practice.heroTitle"))}</h1>
+            <p>${escapeHtml(t("practice.heroSub"))}</p>
           </div>
-          <button class="btn btn-header-solid" id="heroCheatBtn" type="button">Open Cheat-Sheet</button>
+          <button class="btn btn-header-solid" id="heroCheatBtn" type="button">${escapeHtml(t("practice.openCheatSheet"))}</button>
         </div>
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-val">60 Questions</div><div class="stat-lbl">Multiple-choice &amp; multi-response</div></div>
-          <div class="stat-card"><div class="stat-val">4 Scenarios</div><div class="stat-lbl">Drawn from an official bank of 6</div></div>
-          <div class="stat-card"><div class="stat-val">120 Minutes</div><div class="stat-lbl">Avg. 2 mins per question</div></div>
-          <div class="stat-card"><div class="stat-val">720 / 1,000 (72%)</div><div class="stat-lbl">Passing Scaled Score (100–1,000)</div></div>
-          <div class="stat-card"><div class="stat-val">12 Months</div><div class="stat-lbl">Validity · $125 USD Fee · v1.1</div></div>
+          <div class="stat-card"><div class="stat-val">${escapeHtml(t("practice.statQuestionsVal"))}</div><div class="stat-lbl">${escapeHtml(t("practice.statQuestionsLbl"))}</div></div>
+          <div class="stat-card"><div class="stat-val">${escapeHtml(t("practice.statScenariosVal"))}</div><div class="stat-lbl">${escapeHtml(t("practice.statScenariosLbl"))}</div></div>
+          <div class="stat-card"><div class="stat-val">${escapeHtml(t("practice.statTimeVal"))}</div><div class="stat-lbl">${escapeHtml(t("practice.statTimeLbl"))}</div></div>
+          <div class="stat-card"><div class="stat-val">${escapeHtml(t("practice.statPassVal"))}</div><div class="stat-lbl">${escapeHtml(t("practice.statPassLbl"))}</div></div>
+          <div class="stat-card"><div class="stat-val">${escapeHtml(t("practice.statValidVal"))}</div><div class="stat-lbl">${escapeHtml(t("practice.statValidLbl"))}</div></div>
         </div>
       </section>
 
       <section class="card" style="margin-bottom: 1.5rem;">
-        <h2 class="section-title">Targeted Drills (Weakest Areas &amp; Missed Questions)</h2>
-        <p class="section-sub">Drill a single CCAR-F domain or replay questions you missed across Learning and Exam runs.</p>
+        <h2 class="section-title">${escapeHtml(t("practice.drillsTitle"))}</h2>
+        <p class="section-sub">${escapeHtml(t("practice.drillsSub"))}</p>
         <div class="drill-grid">
           <button type="button" class="drill-chip ${missedList.length > 0 ? "is-missed" : ""}" id="missedDrillBtn" ${missedList.length === 0 ? "disabled" : ""}>
-            <span class="drill-chip-title inline-flex items-center gap-1.5">${UI_ICON.retry} Retry Missed Questions</span>
-            <span class="drill-chip-meta">${missedList.length > 0 ? missedList.length + " missed question(s) queued" : "No missed questions yet — check answers first!"}</span>
+            <span class="drill-chip-title inline-flex items-center gap-1.5">${UI_ICON.retry} ${escapeHtml(t("practice.retryMissedTitle"))}</span>
+            <span class="drill-chip-meta">${escapeHtml(missedList.length > 0 ? t("practice.retryMissedQueued", { count: missedList.length }) : t("practice.retryMissedEmpty"))}</span>
           </button>
           ${domainDrillsHtml}
         </div>
       </section>
 
       <section class="card" style="margin-bottom: 1.5rem;">
-        <h2 class="section-title">How the 2 Study Modes Work</h2>
-        <p class="section-sub">Use Learning Mode first for fast pattern memory, then test your readiness under strict clock rules in Exam Mode.</p>
+        <h2 class="section-title">${escapeHtml(t("practice.modesTitle"))}</h2>
+        <p class="section-sub">${escapeHtml(t("practice.modesSub"))}</p>
         <div class="modes-grid">
           <div class="mode-box learning">
-            <h3>Learning Mode <span class="pill pill-green">Fast Pattern Practice</span></h3>
+            <h3>${escapeHtml(t("practice.learningModeTitle"))} <span class="pill pill-green">${escapeHtml(t("practice.learningModePill"))}</span></h3>
             <ul class="clean-list">
-              <li><strong>Untimed &amp; calm:</strong> Scenario box stays pinned at the top of every question.</li>
-              <li><strong>Optional Clue:</strong> Toggle a 1-sentence <strong>Memory Hint</strong> before checking.</li>
-              <li><strong>Fast Correction:</strong> If right, see <strong>"Correct!"</strong> + a 1-line takeaway. If wrong, you see <strong>ONLY the correct answer</strong> so your brain locks in the right pattern fast.</li>
+              <li>${t("practice.learningBullet1")}</li>
+              <li>${t("practice.learningBullet2")}</li>
+              <li>${t("practice.learningBullet3")}</li>
             </ul>
           </div>
           <div class="mode-box exam">
-            <h3>Exam Mode <span class="pill pill-solid">Strict Real Simulation</span></h3>
+            <h3>${escapeHtml(t("practice.examModeTitle"))} <span class="pill pill-solid">${escapeHtml(t("practice.examModePill"))}</span></h3>
             <ul class="clean-list">
-              <li><strong>Live 120:00 Timer (Auto-Saved):</strong> Turns amber at 15m left, red at 5m left, auto-submits at 00:00, and survives page refresh.</li>
-              <li><strong>60-Cell Navigator:</strong> Track Unanswered, Answered (green), and Flagged (amber).</li>
-              <li><strong>Zero Spoilers Mid-Test:</strong> Full <strong>Error Explanations &amp; Trap Breakdowns</strong> unlock at the end.</li>
+              <li>${t("practice.examBullet1")}</li>
+              <li>${t("practice.examBullet2")}</li>
+              <li>${t("practice.examBullet3")}</li>
             </ul>
           </div>
         </div>
         <div class="guide-tip">
-          <strong>Keyboard Shortcuts:</strong> Press <span class="kbd">1</span>–<span class="kbd">4</span> (or <span class="kbd">A</span>–<span class="kbd">D</span>) to pick answers, <span class="kbd">←</span>/<span class="kbd">→</span> to navigate, <span class="kbd">Enter</span> to check in Learning Mode, <span class="kbd">H</span> for hint, and <span class="kbd">F</span> to flag in Exam Mode.
+          <strong>${escapeHtml(t("practice.shortcutsLabel"))}</strong> ${t("practice.shortcutsDesc")}
         </div>
       </section>
 
       <section class="card" style="margin-bottom: 1.5rem;">
         <div class="warmup-bar">
           <div>
-            <h2 class="section-title">Interactive Memory Warm-Up (Click Any Card to Flip)</h2>
-            <p class="section-sub" style="margin-bottom: 0;">Test your recall of the 5 Domain Weights and all 6 Official Scenarios before starting a practice set.</p>
+            <h2 class="section-title">${escapeHtml(t("practice.warmupTitle"))}</h2>
+            <p class="section-sub" style="margin-bottom: 0;">${escapeHtml(t("practice.warmupSub"))}</p>
           </div>
-          <button class="btn btn-outline" id="resetFlipsBtn" type="button">Reset All Cards</button>
+          <button class="btn btn-outline" id="resetFlipsBtn" type="button">${escapeHtml(t("practice.resetAllCards"))}</button>
         </div>
-        <h3 style="font-size: 0.98rem; color: var(--green-700); margin-bottom: 0.65rem;">5 Official Domain Weights</h3>
+        <h3 style="font-size: 0.98rem; color: var(--green-700); margin-bottom: 0.65rem;">${escapeHtml(t("practice.domainWeightsHeading"))}</h3>
         <div class="flip-grid-5">${domainCardsHtml}</div>
-        <h3 style="font-size: 0.98rem; color: var(--green-700); margin: 1rem 0 0.65rem;">6 Official Exam Scenarios</h3>
+        <h3 style="font-size: 0.98rem; color: var(--green-700); margin: 1rem 0 0.65rem;">${escapeHtml(t("practice.scenariosHeading"))}</h3>
         <div class="flip-grid-6">${scenarioCardsHtml}</div>
       </section>
 
       <section class="card">
         <div class="warmup-bar">
           <div>
-            <h2 class="section-title">6 Practice Sets Dashboard (360-Question Engine)</h2>
-            <p class="section-sub" style="margin-bottom: 0;">Set 1 covers 4 official scenarios with hints &amp; trap breakdowns; Sets 2–6 add 300 domain-weighted questions across Easy, Medium, and Hard difficulties.</p>
+            <h2 class="section-title">${escapeHtml(t("practice.setsTitle"))}</h2>
+            <p class="section-sub" style="margin-bottom: 0;">${escapeHtml(t("practice.setsSub"))}</p>
           </div>
-          <button class="btn btn-outline" id="clearProgressBtn" type="button">Reset Saved Progress</button>
+          <button class="btn btn-outline" id="clearProgressBtn" type="button">${escapeHtml(t("practice.resetSavedProgress"))}</button>
         </div>
         <div class="sets-grid">${setsHtml}</div>
       </section>
     `;
-
-    const resumeBtn = document.getElementById("resumeSavedExamBtn");
-    if (resumeBtn) {
-      resumeBtn.addEventListener("click", function () {
-        resumeSavedExam(savedExam);
-      });
-    }
-    const discardBtn = document.getElementById("discardSavedExamBtn");
-    if (discardBtn) {
-      discardBtn.addEventListener("click", function () {
-        clearActiveExamSnapshot();
-        renderPracticeHome();
-      });
-    }
-
-    const missedBtn = document.getElementById("missedDrillBtn");
-    if (missedBtn) {
-      missedBtn.addEventListener("click", launchMissedDrill);
-    }
-    main.querySelectorAll("[data-home-drill-domain]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        launchDomainDrill(Number(btn.getAttribute("data-home-drill-domain")));
-      });
-    });
-
-    document.getElementById("heroCheatBtn").addEventListener("click", function () {
-      appState.cheatOpen = true;
-      renderCheatDrawer();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    document.getElementById("resetFlipsBtn").addEventListener("click", function () {
-      appState.flippedCards = {};
-      renderPracticeHome();
-    });
-
-    document.getElementById("clearProgressBtn").addEventListener("click", function () {
-      openModal(
-        "Reset All Saved Progress?",
-        "<p>This clears your saved Best Scores, Missed Questions queue, and Learning Mode completion bars stored in this browser.</p>",
-        [
-          { label: "Cancel", cls: "btn-light" },
-          {
-            label: "Yes, Reset All",
-            cls: "btn-danger",
-            onClick: function () {
-              saveProgress({});
-              renderPracticeHome();
-            }
-          }
-        ]
-      );
-    });
-
-    main.querySelectorAll("[data-practice-flip]").forEach(function (card) {
-      const toggleFlip = function () {
-        const key = card.getAttribute("data-practice-flip");
-        appState.flippedCards[key] = !appState.flippedCards[key];
-        card.classList.toggle("flipped", !!appState.flippedCards[key]);
-      };
-      card.addEventListener("click", toggleFlip);
-      card.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          toggleFlip();
-        }
-      });
-    });
-
-    main.querySelectorAll("[data-launch]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        launchSet(btn.getAttribute("data-set"), btn.getAttribute("data-launch"));
-      });
-    });
   }
 
   function launchSet(setKey, mode) {
-    const questions = QUESTION_BANK[setKey] || [];
+    const questions = getQuestionBank()[setKey] || [];
     if (questions.length === 0) {
       const meta = SET_META.find(function (m) { return m.key === setKey; });
       openModal(
-        (meta ? meta.title : setKey) + " Placeholder Ready",
-        `<p style="margin-bottom: 0.65rem;">This practice set array is currently empty (<code>0 / 60</code> questions loaded).</p>
-         <p style="margin-bottom: 0.65rem;">To activate <strong>${escapeHtml(meta ? meta.range : "Questions")}</strong>, paste your 60 question objects inside <code>window.CCARF_QUESTION_BANK.${escapeHtml(setKey)}</code> in <code>questions-data.js</code>.</p>
-         <p>Meanwhile, <strong>Practice Set 1</strong> is 100% loaded with all 60 detailed questions!</p>`,
+        t("modals.placeholderTitle", { title: meta ? meta.title : setKey }),
+        t("modals.placeholderBody", {
+          range: escapeHtml(meta ? meta.range : "Questions"),
+          setKey: escapeHtml(setKey)
+        }),
         [
-          { label: "Close", cls: "btn-outline" },
+          { label: t("common.close"), cls: "btn-outline" },
           {
-            label: "Launch Set 1 Instead",
+            label: t("modals.launchSet1Instead"),
             cls: "btn-primary",
             onClick: function () { launchSet("set1", mode); }
           }
@@ -1735,6 +2072,21 @@
     }
   }
 
+  function patchLearningSelection(q) {
+    const main = document.getElementById("practiceMain");
+    if (!main) return;
+    const picks = appState.learning.answers[q.id] || [];
+    main.querySelectorAll("[data-opt-idx]").forEach(function (btn) {
+      const idx = Number(btn.getAttribute("data-opt-idx"));
+      btn.classList.toggle("selected", picks.indexOf(idx) !== -1);
+    });
+    const checkBtn = document.getElementById("learnCheckBtn");
+    if (checkBtn) {
+      checkBtn.disabled = picks.length !== q.selectCount;
+      checkBtn.textContent = t("practice.checkAnswer", { picked: picks.length, total: q.selectCount });
+    }
+  }
+
   function selectLearningOption(q, idx) {
     if (appState.learning.checked[q.id]) return;
     let cur = (appState.learning.answers[q.id] || []).slice();
@@ -1750,7 +2102,7 @@
       }
     }
     appState.learning.answers[q.id] = cur;
-    renderLearning();
+    patchLearningSelection(q);
   }
 
   function checkLearningAnswer(q) {
@@ -1775,19 +2127,17 @@
       });
     } else if (ok) {
       /* Clear missed flag in Set 1..6 if fixed during Missed Drill */
-      SET_META.forEach(function (meta) {
-        const list = QUESTION_BANK[meta.key] || [];
-        if (list.some(function (item) { return item.id === q.id; })) {
-          updateSetProgress(meta.key, function (prog) {
-            if (prog.learningChecked && prog.learningChecked[q.id]) {
-              prog.learningCorrect = prog.learningCorrect || {};
-              prog.learningCorrect[q.id] = true;
-            }
-            if (prog.examMissedIds) delete prog.examMissedIds[q.id];
-            return prog;
-          });
-        }
-      });
+      const ownerSetKey = questionSetById.get(q.id);
+      if (ownerSetKey) {
+        updateSetProgress(ownerSetKey, function (prog) {
+          if (prog.learningChecked && prog.learningChecked[q.id]) {
+            prog.learningCorrect = prog.learningCorrect || {};
+            prog.learningCorrect[q.id] = true;
+          }
+          if (prog.examMissedIds) delete prog.examMissedIds[q.id];
+          return prog;
+        });
+      }
     }
     renderLearning();
   }
@@ -1842,16 +2192,16 @@
         const okDetail = q.memoryTakeaway || q.explanation || "";
         feedbackHtml = `
           <div class="learning-feedback ok" role="status">
-            <strong>Correct!</strong> ${formatRich(okDetail)}
+            <strong>${escapeHtml(t("practice.correctBang"))}</strong> ${formatRich(okDetail)}
           </div>
         `;
       } else {
         const correctLines = q.correct.map(function (ci) {
-          return "<strong>Option " + LETTERS[ci] + "</strong> — " + formatRich(q.options[ci]);
+          return "<strong>" + escapeHtml(t("practice.optionLabel", { letter: LETTERS[ci] })) + "</strong> — " + formatRich(q.options[ci]);
         }).join("<br>");
         feedbackHtml = `
           <div class="learning-feedback bad" role="status">
-            <strong>Correct Answer:</strong><br>${correctLines}
+            <strong>${escapeHtml(t("practice.correctAnswerLabel"))}</strong><br>${correctLines}
           </div>
         `;
       }
@@ -1860,11 +2210,11 @@
     const scenarioHtml = scenario
       ? `<div class="scenario-pinned">
            <div class="scenario-pinned-head">
-             <h3>Pinned Scenario: ${escapeHtml(scenario.title)}</h3>
+             <h3>${escapeHtml(t("practice.pinnedScenario", { title: scenario.title }))}</h3>
              <span class="pill pill-green">${escapeHtml(scenario.domains)}</span>
            </div>
            <p>${formatRich(scenario.context)}</p>
-           <div class="scenario-meta"><strong>Key Tools:</strong> ${formatRich(scenario.tools)}</div>
+           <div class="scenario-meta"><strong>${escapeHtml(t("practice.keyTools"))}</strong> ${formatRich(scenario.tools)}</div>
          </div>`
       : "";
 
@@ -1876,10 +2226,10 @@
     const hintControlsHtml = q.hint
       ? `<div style="margin-bottom: 0.9rem;">
            <button type="button" class="btn btn-light" id="toggleHintBtn" style="padding: 0.42rem 0.85rem; font-size: 0.85rem;">
-             ${hintOpen ? "Hide Memory Hint" : "Memory Hint"}
+             ${escapeHtml(hintOpen ? t("practice.hideMemoryHint") : t("practice.memoryHint"))}
            </button>
          </div>
-         ${hintOpen ? `<div class="hint-box"><strong>Memory Hint:</strong> ${formatRich(q.hint)}</div>` : ""}`
+         ${hintOpen ? `<div class="hint-box"><strong>${escapeHtml(t("practice.memoryHintPrefix"))}</strong> ${formatRich(q.hint)}</div>` : ""}`
       : "";
 
     main.innerHTML = `
@@ -1888,18 +2238,18 @@
       <section class="q-card">
         <div class="q-topbar">
           <div class="q-tags">
-            <span class="pill pill-solid">Question ${appState.currentIdx + 1} of ${questions.length}</span>
+            <span class="pill pill-solid">${escapeHtml(t("practice.questionOf", { current: appState.currentIdx + 1, total: questions.length }))}</span>
             <span class="pill pill-green">${escapeHtml(domain.short)}${q.task ? " (Task " + escapeHtml(q.task) + ")" : ""}</span>
             ${diffPillHtml}
-            <span class="pill ${q.selectCount > 1 ? "pill-amber" : "pill-green"}">${q.selectCount > 1 ? "Select " + q.selectCount + " Answers" : "Single Choice"}</span>
+            <span class="pill ${q.selectCount > 1 ? "pill-amber" : "pill-green"}">${escapeHtml(q.selectCount > 1 ? t("practice.selectMultiple", { count: q.selectCount }) : t("practice.singleChoice"))}</span>
           </div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
-            <span style="font-size: 0.84rem; color: var(--text-muted);">Checked: ${checkedCount}/${questions.length}</span>
+            <span style="font-size: 0.84rem; color: var(--text-muted);">${escapeHtml(t("practice.checkedCount", { done: checkedCount, total: questions.length }))}</span>
             <select id="learningJumpSelect" aria-label="Jump to question" style="padding: 0.35rem 0.55rem; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-surface); font-size: 0.84rem;">
               ${jumpOptions}
             </select>
             ${appState.activeSetKey !== "__custom__"
-              ? '<button type="button" class="btn btn-outline" id="learnResetSetBtn" style="padding: 0.32rem 0.65rem; font-size: 0.82rem;">Reset Set</button>'
+              ? '<button type="button" class="btn btn-outline" id="learnResetSetBtn" style="padding: 0.32rem 0.65rem; font-size: 0.82rem;">' + escapeHtml(t("practice.resetSet")) + '</button>'
               : ""}
           </div>
         </div>
@@ -1914,133 +2264,25 @@
 
         <div class="q-footer">
           <div style="display: flex; gap: 0.55rem;">
-            <button type="button" class="btn btn-outline" id="learnPrevBtn" ${appState.currentIdx === 0 ? "disabled" : ""}>Previous</button>
+            <button type="button" class="btn btn-outline" id="learnPrevBtn" ${appState.currentIdx === 0 ? "disabled" : ""}>${escapeHtml(t("common.previous"))}</button>
             ${isChecked
-              ? `<button type="button" class="btn btn-light" id="learnRetryBtn">Try Again</button>`
-              : `<button type="button" class="btn btn-primary" id="learnCheckBtn" ${userPicks.length !== q.selectCount ? "disabled" : ""}>Check Answer (${userPicks.length}/${q.selectCount})</button>`}
+              ? `<button type="button" class="btn btn-light" id="learnRetryBtn">${escapeHtml(t("practice.tryAgain"))}</button>`
+              : `<button type="button" class="btn btn-primary" id="learnCheckBtn" ${userPicks.length !== q.selectCount ? "disabled" : ""}>${escapeHtml(t("practice.checkAnswer", { picked: userPicks.length, total: q.selectCount }))}</button>`}
           </div>
           <button type="button" class="btn btn-primary" id="learnNextBtn">
-            ${appState.currentIdx === questions.length - 1 ? "Finish Learning Session" : "Next Question"}
+            ${escapeHtml(appState.currentIdx === questions.length - 1 ? t("practice.finishLearning") : t("common.nextQuestion"))}
           </button>
         </div>
 
         <div class="shortcuts-strip">
-          <span>Shortcuts:</span>
-          <span><span class="kbd">1</span>–<span class="kbd">4</span> / <span class="kbd">A</span>–<span class="kbd">D</span> Select</span>
-          <span><span class="kbd">Enter</span> Check</span>
-          <span><span class="kbd">H</span> Hint</span>
-          <span><span class="kbd">←</span> <span class="kbd">→</span> Prev / Next</span>
+          <span>${escapeHtml(t("practice.shortcutsShort"))}</span>
+          <span><span class="kbd">1</span>–<span class="kbd">4</span> / <span class="kbd">A</span>–<span class="kbd">D</span> ${escapeHtml(t("practice.shortcutSelect"))}</span>
+          <span><span class="kbd">Enter</span> ${escapeHtml(t("practice.shortcutCheck"))}</span>
+          <span><span class="kbd">H</span> ${escapeHtml(t("practice.shortcutHint"))}</span>
+          <span><span class="kbd">←</span> <span class="kbd">→</span> ${escapeHtml(t("practice.shortcutPrevNext"))}</span>
         </div>
       </section>
     `;
-
-    document.getElementById("learningJumpSelect").addEventListener("change", function (e) {
-      appState.currentIdx = Number(e.target.value);
-      renderLearning();
-    });
-
-    const resetBtn = document.getElementById("learnResetSetBtn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
-        openModal(
-          "Reset Learning Progress for This Set?",
-          "<p>This clears your saved Learning Mode checkmarks for this set so you can practice all 60 questions again from scratch.</p>",
-          [
-            { label: "Cancel", cls: "btn-light" },
-            {
-              label: "Reset Set",
-              cls: "btn-danger",
-              onClick: function () {
-                appState.learning = { answers: {}, checked: {}, hintOpen: {} };
-                appState.currentIdx = 0;
-                updateSetProgress(appState.activeSetKey, function (prog) {
-                  prog.learningAnswers = {};
-                  prog.learningChecked = {};
-                  prog.learningCorrect = {};
-                  return prog;
-                });
-                renderLearning();
-              }
-            }
-          ]
-        );
-      });
-    }
-
-    const toggleHintBtn = document.getElementById("toggleHintBtn");
-    if (toggleHintBtn) {
-      toggleHintBtn.addEventListener("click", function () {
-        appState.learning.hintOpen[q.id] = !appState.learning.hintOpen[q.id];
-        renderLearning();
-      });
-    }
-
-    main.querySelectorAll("[data-opt-idx]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        selectLearningOption(q, Number(btn.getAttribute("data-opt-idx")));
-      });
-    });
-
-    const checkBtn = document.getElementById("learnCheckBtn");
-    if (checkBtn) {
-      checkBtn.addEventListener("click", function () {
-        checkLearningAnswer(q);
-      });
-    }
-
-    const retryBtn = document.getElementById("learnRetryBtn");
-    if (retryBtn) {
-      retryBtn.addEventListener("click", function () {
-        delete appState.learning.checked[q.id];
-        delete appState.learning.answers[q.id];
-        if (appState.activeSetKey !== "__custom__") {
-          updateSetProgress(appState.activeSetKey, function (prog) {
-            if (prog.learningAnswers) delete prog.learningAnswers[q.id];
-            if (prog.learningChecked) delete prog.learningChecked[q.id];
-            if (prog.learningCorrect) delete prog.learningCorrect[q.id];
-            return prog;
-          });
-        }
-        renderLearning();
-      });
-    }
-
-    document.getElementById("learnPrevBtn").addEventListener("click", function () {
-      if (appState.currentIdx > 0) {
-        appState.currentIdx--;
-        renderLearning();
-      }
-    });
-
-    document.getElementById("learnNextBtn").addEventListener("click", function () {
-      if (appState.currentIdx < questions.length - 1) {
-        appState.currentIdx++;
-        renderLearning();
-      } else {
-        openModal(
-          "Learning Session Complete!",
-          `<p>You reviewed <strong>${checkedCount} of ${questions.length}</strong> questions in this drill. Ready for the 120-minute exam clock?</p>`,
-          [
-            {
-              label: "Back to Dashboard",
-              cls: "btn-outline",
-              onClick: function () {
-                appState.view = "home";
-                renderPracticeAll();
-              }
-            },
-            {
-              label: "Start " + getSetTitle(appState.activeSetKey === "__custom__" ? "set1" : appState.activeSetKey) + " Exam",
-              cls: "btn-primary",
-              onClick: function () {
-                const targetKey = appState.activeSetKey === "__custom__" ? "set1" : appState.activeSetKey;
-                startExamSession(targetKey);
-              }
-            }
-          ]
-        );
-      }
-    });
   }
 
   function stopExamTimer() {
@@ -2061,7 +2303,7 @@
       appState.exam.remainingSec = left;
       const pill = document.getElementById("examTimerPill");
       if (pill) {
-        pill.textContent = "Time: " + formatSeconds(left);
+        pill.textContent = t("practice.timePrefix", { time: formatSeconds(left) });
         pill.className = "timer-pill" + (left <= 300 ? " warning-red" : (left <= 900 ? " warning-amber" : ""));
       }
       if (left <= 0) {
@@ -2117,6 +2359,68 @@
     renderPracticeAll();
   }
 
+  function updateExamStatsDom(questions) {
+    let answeredCount = 0;
+    let flaggedCount = 0;
+    for (let i = 0; i < questions.length; i++) {
+      const item = questions[i];
+      if ((appState.exam.answers[item.id] || []).length === item.selectCount) answeredCount++;
+      if (appState.exam.flagged[item.id]) flaggedCount++;
+    }
+    const statsEl = document.getElementById("examNavStats");
+    if (statsEl) {
+      statsEl.innerHTML = t("practice.navigatorStats", {
+        answered: answeredCount,
+        flagged: flaggedCount,
+        left: questions.length - answeredCount
+      });
+    }
+  }
+
+  function patchExamSelection(q) {
+    const main = document.getElementById("practiceMain");
+    if (!main) return;
+    const questions = getQuestionBank()[appState.activeSetKey] || [];
+    const picks = appState.exam.answers[q.id] || [];
+
+    main.querySelectorAll("[data-exam-opt]").forEach(function (btn) {
+      const idx = Number(btn.getAttribute("data-exam-opt"));
+      btn.classList.toggle("selected", picks.indexOf(idx) !== -1);
+    });
+
+    const pill = document.getElementById("examSelectInstruction");
+    if (pill && q.selectCount > 1) {
+      pill.textContent = t("practice.selectMultipleProgress", { count: q.selectCount, picked: picks.length });
+    }
+
+    const gridBtn = main.querySelector('[data-grid-idx="' + appState.currentIdx + '"]');
+    if (gridBtn) {
+      gridBtn.classList.toggle("answered", picks.length === q.selectCount);
+    }
+    updateExamStatsDom(questions);
+  }
+
+  function toggleExamFlag() {
+    const questions = getQuestionBank()[appState.activeSetKey] || [];
+    const q = questions[appState.currentIdx];
+    if (!q) return;
+    const isFlagged = !appState.exam.flagged[q.id];
+    appState.exam.flagged[q.id] = isFlagged;
+    saveActiveExamSnapshot();
+
+    const flagBtn = document.getElementById("flagQuestionBtn");
+    if (flagBtn) {
+      flagBtn.classList.toggle("active", isFlagged);
+      flagBtn.textContent = isFlagged ? t("practice.flaggedForReview") : t("practice.flagForReview");
+    }
+    const main = document.getElementById("practiceMain");
+    const gridBtn = main ? main.querySelector('[data-grid-idx="' + appState.currentIdx + '"]') : null;
+    if (gridBtn) {
+      gridBtn.classList.toggle("flagged", isFlagged);
+    }
+    updateExamStatsDom(questions);
+  }
+
   function selectExamOption(q, idx) {
     let cur = (appState.exam.answers[q.id] || []).slice();
     if (q.selectCount === 1) {
@@ -2132,12 +2436,12 @@
     }
     appState.exam.answers[q.id] = cur;
     saveActiveExamSnapshot();
-    renderExam();
+    patchExamSelection(q);
   }
 
   function renderExam() {
     const main = document.getElementById("practiceMain");
-    const questions = QUESTION_BANK[appState.activeSetKey] || [];
+    const questions = getQuestionBank()[appState.activeSetKey] || [];
     const q = questions[appState.currentIdx];
     const scenario = q.scenarioId ? SCENARIOS[q.scenarioId] : null;
     const userPicks = appState.exam.answers[q.id] || [];
@@ -2172,16 +2476,16 @@
     }).join("");
 
     const selectInstruction = q.selectCount > 1
-      ? `Select ${q.selectCount} Answers (${userPicks.length}/${q.selectCount})`
-      : "Choose 1 Answer";
+      ? t("practice.selectMultipleProgress", { count: q.selectCount, picked: userPicks.length })
+      : t("practice.chooseOneAnswer");
 
     const examScenarioHtml = scenario
       ? `<div class="scenario-pinned">
            <div class="scenario-pinned-head">
-             <h3>Scenario: ${escapeHtml(scenario.title)}</h3>
+             <h3>${escapeHtml(t("practice.scenarioHeading", { title: scenario.title }))}</h3>
            </div>
            <p>${formatRich(scenario.context)}</p>
-           <div class="scenario-meta"><strong>Tools &amp; Systems:</strong> ${formatRich(scenario.tools)}</div>
+           <div class="scenario-meta"><strong>${escapeHtml(t("practice.toolsAndSystems"))}</strong> ${formatRich(scenario.tools)}</div>
          </div>`
       : "";
 
@@ -2193,11 +2497,11 @@
           <section class="q-card">
             <div class="q-topbar">
               <div class="q-tags">
-                <span class="pill pill-solid">Question ${appState.currentIdx + 1} of ${questions.length}</span>
-                <span class="pill ${q.selectCount > 1 ? "pill-amber" : "pill-green"}">${selectInstruction}</span>
+                <span class="pill pill-solid">${escapeHtml(t("practice.questionOf", { current: appState.currentIdx + 1, total: questions.length }))}</span>
+                <span id="examSelectInstruction" class="pill ${q.selectCount > 1 ? "pill-amber" : "pill-green"}">${escapeHtml(selectInstruction)}</span>
               </div>
               <button type="button" class="btn btn-amber ${isFlagged ? "active" : ""}" id="flagQuestionBtn" style="padding: 0.42rem 0.8rem; font-size: 0.84rem;">
-                ${isFlagged ? "Flagged for Review" : "Flag for Review"}
+                ${escapeHtml(isFlagged ? t("practice.flaggedForReview") : t("practice.flagForReview"))}
               </button>
             </div>
 
@@ -2207,80 +2511,41 @@
 
             <div class="q-footer">
               <div style="display: flex; gap: 0.55rem;">
-                <button type="button" class="btn btn-outline" id="examPrevBtn" ${appState.currentIdx === 0 ? "disabled" : ""}>Previous</button>
-                <button type="button" class="btn btn-primary" id="examNextBtn" ${appState.currentIdx === questions.length - 1 ? "disabled" : ""}>Next Question</button>
+                <button type="button" class="btn btn-outline" id="examPrevBtn" ${appState.currentIdx === 0 ? "disabled" : ""}>${escapeHtml(t("common.previous"))}</button>
+                <button type="button" class="btn btn-primary" id="examNextBtn" ${appState.currentIdx === questions.length - 1 ? "disabled" : ""}>${escapeHtml(t("common.nextQuestion"))}</button>
               </div>
-              <button type="button" class="btn btn-primary" id="examSubmitBottomBtn">Submit Full Exam</button>
+              <button type="button" class="btn btn-primary" id="examSubmitBottomBtn">${escapeHtml(t("practice.submitFullExam"))}</button>
             </div>
 
             <div class="shortcuts-strip">
-              <span>Shortcuts:</span>
-              <span><span class="kbd">1</span>–<span class="kbd">4</span> / <span class="kbd">A</span>–<span class="kbd">D</span> Select</span>
-              <span><span class="kbd">F</span> Flag</span>
-              <span><span class="kbd">←</span> <span class="kbd">→</span> Prev / Next</span>
-              <span>Auto-saved</span>
+              <span>${escapeHtml(t("practice.shortcutsShort"))}</span>
+              <span><span class="kbd">1</span>–<span class="kbd">4</span> / <span class="kbd">A</span>–<span class="kbd">D</span> ${escapeHtml(t("practice.shortcutSelect"))}</span>
+              <span><span class="kbd">F</span> ${escapeHtml(t("practice.shortcutFlag"))}</span>
+              <span><span class="kbd">←</span> <span class="kbd">→</span> ${escapeHtml(t("practice.shortcutPrevNext"))}</span>
+              <span>${escapeHtml(t("common.autoSaved"))}</span>
             </div>
           </section>
         </div>
 
         <aside class="nav-panel" aria-label="60-Question Grid Navigator">
-          <h3 style="font-size: 0.98rem; color: var(--green-700);">60-Question Navigator</h3>
-          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem;">
-            Answered: <strong>${answeredCount}</strong> · Flagged: <strong>${flaggedCount}</strong> · Left: <strong>${unansweredCount}</strong>
+          <h3 style="font-size: 0.98rem; color: var(--green-700);">${escapeHtml(t("practice.navigatorTitle"))}</h3>
+          <div id="examNavStats" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem;">
+            ${t("practice.navigatorStats", { answered: answeredCount, flagged: flaggedCount, left: unansweredCount })}
           </div>
           <div class="nav-legend">
-            <span><span class="legend-dot" style="background: var(--bg-surface-muted);"></span>Unanswered</span>
-            <span><span class="legend-dot" style="background: var(--success-bg); border-color: var(--success-border);"></span>Answered</span>
-            <span><span class="legend-dot" style="background: var(--warn-bg); border-color: var(--warn-border);"></span>Flagged</span>
+            <span><span class="legend-dot" style="background: var(--bg-surface-muted);"></span>${escapeHtml(t("practice.legendUnanswered"))}</span>
+            <span><span class="legend-dot" style="background: var(--success-bg); border-color: var(--success-border);"></span>${escapeHtml(t("practice.legendAnswered"))}</span>
+            <span><span class="legend-dot" style="background: var(--warn-bg); border-color: var(--warn-border);"></span>${escapeHtml(t("practice.legendFlagged"))}</span>
           </div>
           <div class="grid-60">${gridHtml}</div>
-          <button type="button" class="btn btn-primary" id="examSubmitSideBtn" style="width: 100%;">Submit Full Exam</button>
+          <button type="button" class="btn btn-primary" id="examSubmitSideBtn" style="width: 100%;">${escapeHtml(t("practice.submitFullExam"))}</button>
         </aside>
       </div>
     `;
-
-    main.querySelectorAll("[data-exam-opt]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        selectExamOption(q, Number(btn.getAttribute("data-exam-opt")));
-      });
-    });
-
-    document.getElementById("flagQuestionBtn").addEventListener("click", function () {
-      appState.exam.flagged[q.id] = !appState.exam.flagged[q.id];
-      saveActiveExamSnapshot();
-      renderExam();
-    });
-
-    document.getElementById("examPrevBtn").addEventListener("click", function () {
-      if (appState.currentIdx > 0) {
-        appState.currentIdx--;
-        saveActiveExamSnapshot();
-        renderExam();
-      }
-    });
-
-    document.getElementById("examNextBtn").addEventListener("click", function () {
-      if (appState.currentIdx < questions.length - 1) {
-        appState.currentIdx++;
-        saveActiveExamSnapshot();
-        renderExam();
-      }
-    });
-
-    main.querySelectorAll("[data-grid-idx]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        appState.currentIdx = Number(btn.getAttribute("data-grid-idx"));
-        saveActiveExamSnapshot();
-        renderExam();
-      });
-    });
-
-    document.getElementById("examSubmitBottomBtn").addEventListener("click", promptSubmitExam);
-    document.getElementById("examSubmitSideBtn").addEventListener("click", promptSubmitExam);
   }
 
   function promptSubmitExam() {
-    const questions = QUESTION_BANK[appState.activeSetKey] || [];
+    const questions = getQuestionBank()[appState.activeSetKey] || [];
     let answered = 0;
     let flagged = 0;
     questions.forEach(function (item) {
@@ -2289,13 +2554,12 @@
     });
     const left = questions.length - answered;
     openModal(
-      "Submit Full Exam?",
-      `<p style="margin-bottom: 0.65rem;">Once submitted, your answers are locked and you will receive your full Score Report &amp; Error Explanation Sheet.</p>
-       <p><strong>Answered:</strong> ${answered} / ${questions.length}<br><strong>Unanswered:</strong> ${left}<br><strong>Flagged for Review:</strong> ${flagged}</p>`,
+      t("modals.submitExamTitle"),
+      t("modals.submitExamBody", { answered: answered, total: questions.length, left: left, flagged: flagged }),
       [
-        { label: "Keep Reviewing", cls: "btn-light" },
+        { label: t("modals.keepReviewing"), cls: "btn-light" },
         {
-          label: "Yes, Grade My Exam",
+          label: t("modals.submitExamConfirm"),
           cls: "btn-primary",
           onClick: function () { submitExam(false); }
         }
@@ -2306,7 +2570,7 @@
   function submitExam(autoSubmitted) {
     stopExamTimer();
     clearActiveExamSnapshot();
-    const questions = QUESTION_BANK[appState.activeSetKey] || [];
+    const questions = getQuestionBank()[appState.activeSetKey] || [];
     const durationUsedSec = Math.min(EXAM_DURATION_SEC, Math.max(1, Math.round((Date.now() - appState.exam.startTime) / 1000)));
 
     const domainStats = {
@@ -2374,7 +2638,7 @@
 
   function buildReportHtmlCards(items) {
     if (items.length === 0) {
-      return '<div class="card"><p>Great job! Zero wrong answers match this filter.</p></div>';
+      return '<div class="card"><p>' + escapeHtml(t("practice.zeroWrongFilter")) + '</p></div>';
     }
     return items.map(function (item) {
       const q = item.question;
@@ -2382,19 +2646,19 @@
       const dom = DOMAINS[q.domain];
 
       const yourText = item.picked.length > 0
-        ? item.picked.map(function (i) { return "Option " + LETTERS[i] + " — " + formatRich(q.options[i]); }).join("<br>")
-        : "<em>Not Answered</em>";
+        ? item.picked.map(function (i) { return escapeHtml(t("practice.optionLabel", { letter: LETTERS[i] })) + " — " + formatRich(q.options[i]); }).join("<br>")
+        : "<em>" + escapeHtml(t("practice.notAnswered")) + "</em>";
 
       const rightText = q.correct.map(function (i) {
-        return "Option " + LETTERS[i] + " — " + formatRich(q.options[i]);
+        return escapeHtml(t("practice.optionLabel", { letter: LETTERS[i] })) + " — " + formatRich(q.options[i]);
       }).join("<br>");
 
       const hasTraps = q.traps && Object.keys(q.traps).length > 0;
       const trapBullets = hasTraps
         ? q.options.map(function (_, i) {
             if (q.correct.indexOf(i) !== -1) return "";
-            const reason = q.traps[i] ? q.traps[i] : "Does not solve the architectural root cause.";
-            return `<li><strong>Option ${LETTERS[i]}:</strong> ${formatRich(reason)}</li>`;
+            const reason = q.traps[i] ? q.traps[i] : t("practice.fallbackTrap");
+            return `<li><strong>${escapeHtml(t("practice.optionLabel", { letter: LETTERS[i] }))}:</strong> ${formatRich(reason)}</li>`;
           }).join("")
         : "";
 
@@ -2411,24 +2675,24 @@
               ${diffPill}
             </div>
           </div>
-          ${sc ? `<p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.45rem;"><strong>Scenario Context:</strong> ${formatRich(sc.context)}</p>` : ""}
+          ${sc ? `<p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.45rem;"><strong>${escapeHtml(t("practice.scenarioHeading", { title: sc.title }))}</strong> ${formatRich(sc.context)}</p>` : ""}
           <div style="font-weight: 600; margin-bottom: 0.55rem;">${formatRich(q.question)}</div>
 
           <div class="answer-compare">
             <div class="ans-box ${item.isCorrect ? "yours-ok" : "yours-bad"}">
-              <strong>Your Answer:</strong><br>${yourText}
+              <strong>${escapeHtml(t("practice.yourAnswer"))}</strong><br>${yourText}
             </div>
             <div class="ans-box correct-ans">
-              <strong>Correct Answer:</strong><br>${rightText}
+              <strong>${escapeHtml(t("practice.correctAnswerLabel"))}</strong><br>${rightText}
             </div>
           </div>
 
           <div class="explain-box">
-            <p><strong>Simple Explanation (Why It Works):</strong> ${formatRich(q.explanation)}</p>
-            ${hasTraps ? `<p style="margin-top: 0.65rem;"><strong>Why Other Options Are Traps (Error Breakdown):</strong></p><ul class="trap-list">${trapBullets}</ul>` : ""}
+            <p><strong>${escapeHtml(t("practice.whyItWorks"))}</strong> ${formatRich(q.explanation)}</p>
+            ${hasTraps ? `<p style="margin-top: 0.65rem;"><strong>${escapeHtml(t("practice.whyTraps"))}</strong></p><ul class="trap-list">${trapBullets}</ul>` : ""}
           </div>
 
-          ${q.memoryTakeaway ? `<div class="memory-sticky">1-Line Memory Rule: ${formatRich(q.memoryTakeaway)}</div>` : ""}
+          ${q.memoryTakeaway ? `<div class="memory-sticky">${t("practice.memoryRuleLine", { text: formatRich(q.memoryTakeaway) })}</div>` : ""}
         </article>
       `;
     }).join("");
@@ -2495,6 +2759,8 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
+  let reportRenderToken = 0;
+
   function renderReport() {
     const rep = appState.lastReport;
     if (!rep) {
@@ -2518,90 +2784,354 @@
         worstGap = weightedGap;
         weakest = { dom: dom, pct: pct, st: st };
       }
-      const barColor = pct >= 72
-        ? "linear-gradient(90deg, #25732b, #3aa745)"
-        : (pct >= 55 ? "linear-gradient(90deg, #d97706, #f59e0b)" : "linear-gradient(90deg, #b91c1c, #ef4444)");
+      const barCls = pct >= 72 ? "is-pass" : (pct >= 55 ? "is-mid" : "is-fail");
       return `
         <div class="domain-bar-row">
           <div class="domain-bar-top">
-            <span>Domain ${dom.id}: ${escapeHtml(dom.name)} (${dom.weight}% Exam Weight)</span>
+            <span>${escapeHtml(t("practice.domainBarLabel", { id: dom.id, name: dom.name, weight: dom.weight }))}</span>
             <span>${st.correct} / ${st.total} (${pct}%)</span>
           </div>
           <div class="progress-track">
-            <div class="progress-fill" style="width: ${pct}%; background: ${barColor};"></div>
+            <div class="progress-fill ${barCls}" style="width: ${pct}%;"></div>
           </div>
         </div>
       `;
     }).join("");
 
     const studyNextMsg = (weakest && weakest.pct < 100)
-      ? `<strong>Study Next Module:</strong> Focus on <strong>Domain ${weakest.dom.id}: ${escapeHtml(weakest.dom.name)}</strong> (${weakest.pct}% correct, ${weakest.dom.weight}% exam weight). Fixing missed items here gives the fastest score boost toward 720+.`
-      : "<strong>Outstanding Mastery:</strong> You scored 100% across all five domains! Review any flagged items below to keep patterns fresh.";
+      ? t("practice.studyNextFocus", { id: weakest.dom.id, name: escapeHtml(weakest.dom.name), pct: weakest.pct, weight: weakest.dom.weight })
+      : t("practice.studyNextPerfect");
+
+    const firstBatch = filtered.slice(0, 12);
+    const remaining = filtered.slice(12);
+    const token = ++reportRenderToken;
 
     main.innerHTML = `
       <section class="report-banner ${rep.passed ? "pass" : "fail"}">
         <div>
-          <span class="pill" style="background: rgba(255,255,255,0.2); color: #FFFFFF; margin-bottom: 0.45rem;">
-            ${rep.autoSubmitted ? "Time Expired · Auto-Submitted" : "Exam Completed"} · Time Used: ${formatSeconds(rep.durationUsedSec)}
+          <span class="pill report-banner-pill">
+            ${escapeHtml(rep.autoSubmitted ? t("practice.reportTimeExpired") : t("practice.reportCompleted"))} · ${escapeHtml(t("practice.reportTimeUsed", { time: formatSeconds(rep.durationUsedSec) }))}
           </span>
           <h1 style="font-size: 1.5rem; margin-bottom: 0.25rem;">
-            ${rep.passed ? "PASSED — Above 720 Passing Standard!" : "NOT PASSED YET — Keep Building Pattern Mastery"}
+            ${escapeHtml(rep.passed ? t("practice.reportPassed") : t("practice.reportNotPassed"))}
           </h1>
-          <p style="opacity: 0.94;">Raw Score: <strong>${rep.rawCorrect} / ${rep.total} (${rep.rawPct}%)</strong> · Official Passing Mark: <strong>720 / 1,000</strong></p>
+          <p style="opacity: 0.94;">${t("practice.reportRawScore", { correct: rep.rawCorrect, total: rep.total, pct: rep.rawPct })}</p>
         </div>
         <div style="text-align: right;">
-          <div style="font-size: 0.84rem; opacity: 0.9;">Estimated Scaled Score (100–1,000)</div>
+          <div style="font-size: 0.84rem; opacity: 0.9;">${escapeHtml(t("practice.reportScaledLabel"))}</div>
           <div class="score-big">${rep.scaledScore}</div>
         </div>
       </section>
 
       <section class="card">
-        <h2 class="section-title">Domain Performance Breakdown</h2>
-        <p class="section-sub" style="margin-bottom: 0.6rem;">Compare your percentage correct across the 5 official CCAR-F domains.</p>
+        <h2 class="section-title">${escapeHtml(t("practice.domainBreakdownTitle"))}</h2>
+        <p class="section-sub" style="margin-bottom: 0.6rem;">${escapeHtml(t("practice.domainBreakdownSub"))}</p>
         <div class="domain-bars">${barsHtml}</div>
         <div class="study-next-box">${studyNextMsg}</div>
       </section>
 
       <div class="filter-bar">
         <div class="filter-group">
-          <button type="button" class="btn ${rep.filterMode === "all" ? "btn-primary" : "btn-outline"}" id="filterAllBtn">Show All ${rep.total}</button>
-          <button type="button" class="btn ${rep.filterMode === "wrong" ? "btn-primary" : "btn-outline"}" id="filterWrongBtn">Show Wrong Answers Only (${wrongCount})</button>
-          ${wrongCount > 0 ? '<button type="button" class="btn btn-light" id="drillWrongBtn">Drill Wrong Answers</button>' : ""}
-          <button type="button" class="btn btn-light" id="exportReportBtn">Export Study Report (.html)</button>
+          <button type="button" class="btn ${rep.filterMode === "all" ? "btn-primary" : "btn-outline"}" id="filterAllBtn">${escapeHtml(t("practice.showAllCount", { total: rep.total }))}</button>
+          <button type="button" class="btn ${rep.filterMode === "wrong" ? "btn-primary" : "btn-outline"}" id="filterWrongBtn">${escapeHtml(t("practice.showWrongOnly", { wrong: wrongCount }))}</button>
+          ${wrongCount > 0 ? '<button type="button" class="btn btn-light" id="drillWrongBtn">' + escapeHtml(t("practice.drillWrongBtn")) + '</button>' : ""}
+          <button type="button" class="btn btn-light" id="exportReportBtn">${escapeHtml(t("practice.exportReportBtn"))}</button>
         </div>
         <div class="filter-group">
-          <button type="button" class="btn btn-outline" id="retakeExamBtn">Retake Exam Mode</button>
-          <button type="button" class="btn btn-outline" id="reportHomeBtn">Back to Dashboard</button>
+          <button type="button" class="btn btn-outline" id="retakeExamBtn">${escapeHtml(t("practice.retakeExamBtn"))}</button>
+          <button type="button" class="btn btn-outline" id="reportHomeBtn">${escapeHtml(t("practice.backToDashboard"))}</button>
         </div>
       </div>
 
-      <section aria-label="Question-by-Question Review Sheet">
-        ${buildReportHtmlCards(filtered)}
+      <section id="reportReviewList" aria-label="Question-by-Question Review Sheet">
+        ${buildReportHtmlCards(firstBatch)}
       </section>
     `;
 
-    document.getElementById("filterAllBtn").addEventListener("click", function () {
-      rep.filterMode = "all";
-      renderReport();
-    });
-    document.getElementById("filterWrongBtn").addEventListener("click", function () {
-      rep.filterMode = "wrong";
-      renderReport();
-    });
-    const drillWrongBtn = document.getElementById("drillWrongBtn");
-    if (drillWrongBtn) {
-      drillWrongBtn.addEventListener("click", function () {
-        const missed = rep.details.filter(function (d) { return !d.isCorrect; }).map(function (d) { return d.question; });
-        launchCustomDrill("Missed From Exam (" + missed.length + ")", missed);
-      });
+    if (remaining.length > 0) {
+      let offset = 0;
+      const chunkSize = 16;
+      const appendChunk = function () {
+        if (token !== reportRenderToken || activeSuite !== "practice" || appState.view !== "report") return;
+        const container = document.getElementById("reportReviewList");
+        if (!container) return;
+        const slice = remaining.slice(offset, offset + chunkSize);
+        if (slice.length > 0) {
+          container.insertAdjacentHTML("beforeend", buildReportHtmlCards(slice));
+          offset += slice.length;
+        }
+        if (offset < remaining.length) {
+          requestAnimationFrame(appendChunk);
+        }
+      };
+      requestAnimationFrame(appendChunk);
     }
-    document.getElementById("exportReportBtn").addEventListener("click", exportStudyReport);
-    document.getElementById("retakeExamBtn").addEventListener("click", function () {
-      startExamSession(rep.setKey);
+  }
+
+  function initPracticeModule() {
+    const main = document.getElementById("practiceMain");
+    if (!main) return;
+
+    main.addEventListener("change", function (e) {
+      const jump = e.target.closest("#learningJumpSelect");
+      if (jump) {
+        appState.currentIdx = Number(jump.value);
+        renderLearning();
+      }
     });
-    document.getElementById("reportHomeBtn").addEventListener("click", function () {
-      appState.view = "home";
-      renderPracticeAll();
+
+    main.addEventListener("keydown", function (e) {
+      const flipCard = e.target.closest("[data-practice-flip]");
+      if (flipCard && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        const key = flipCard.getAttribute("data-practice-flip");
+        appState.flippedCards[key] = !appState.flippedCards[key];
+        flipCard.classList.toggle("flipped", !!appState.flippedCards[key]);
+      }
+    });
+
+    main.addEventListener("click", function (e) {
+      const target = e.target;
+
+      /* Home View Actions */
+      const flipCard = target.closest("[data-practice-flip]");
+      if (flipCard) {
+        const key = flipCard.getAttribute("data-practice-flip");
+        appState.flippedCards[key] = !appState.flippedCards[key];
+        flipCard.classList.toggle("flipped", !!appState.flippedCards[key]);
+        return;
+      }
+      const launchBtn = target.closest("[data-launch]");
+      if (launchBtn) {
+        launchSet(launchBtn.getAttribute("data-set"), launchBtn.getAttribute("data-launch"));
+        return;
+      }
+      const drillDomBtn = target.closest("[data-home-drill-domain]");
+      if (drillDomBtn) {
+        launchDomainDrill(Number(drillDomBtn.getAttribute("data-home-drill-domain")));
+        return;
+      }
+      if (target.closest("#resumeSavedExamBtn")) {
+        const savedExam = loadActiveExamSnapshot();
+        if (savedExam) resumeSavedExam(savedExam);
+        return;
+      }
+      if (target.closest("#discardSavedExamBtn")) {
+        clearActiveExamSnapshot();
+        renderPracticeHome();
+        return;
+      }
+      if (target.closest("#missedDrillBtn")) {
+        launchMissedDrill();
+        return;
+      }
+      if (target.closest("#heroCheatBtn")) {
+        appState.cheatOpen = true;
+        renderCheatDrawer();
+        window.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
+      if (target.closest("#resetFlipsBtn")) {
+        appState.flippedCards = {};
+        renderPracticeHome();
+        return;
+      }
+      if (target.closest("#clearProgressBtn")) {
+        openModal(
+          t("modals.resetAllTitle"),
+          t("modals.resetAllBody"),
+          [
+            { label: t("common.cancel"), cls: "btn-light" },
+            {
+              label: t("modals.resetAllConfirm"),
+              cls: "btn-danger",
+              onClick: function () {
+                saveProgress({});
+                renderPracticeHome();
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      /* Learning Mode Actions */
+      const learnOptBtn = target.closest("[data-opt-idx]");
+      if (learnOptBtn) {
+        const questions = getActiveQuestions();
+        const q = questions[appState.currentIdx];
+        if (q) selectLearningOption(q, Number(learnOptBtn.getAttribute("data-opt-idx")));
+        return;
+      }
+      if (target.closest("#toggleHintBtn")) {
+        const questions = getActiveQuestions();
+        const q = questions[appState.currentIdx];
+        if (q) {
+          appState.learning.hintOpen[q.id] = !appState.learning.hintOpen[q.id];
+          renderLearning();
+        }
+        return;
+      }
+      if (target.closest("#learnCheckBtn")) {
+        const questions = getActiveQuestions();
+        const q = questions[appState.currentIdx];
+        if (q) checkLearningAnswer(q);
+        return;
+      }
+      if (target.closest("#learnRetryBtn")) {
+        const questions = getActiveQuestions();
+        const q = questions[appState.currentIdx];
+        if (q) {
+          delete appState.learning.checked[q.id];
+          delete appState.learning.answers[q.id];
+          if (appState.activeSetKey !== "__custom__") {
+            updateSetProgress(appState.activeSetKey, function (prog) {
+              if (prog.learningAnswers) delete prog.learningAnswers[q.id];
+              if (prog.learningChecked) delete prog.learningChecked[q.id];
+              if (prog.learningCorrect) delete prog.learningCorrect[q.id];
+              return prog;
+            });
+          }
+          renderLearning();
+        }
+        return;
+      }
+      if (target.closest("#learnResetSetBtn")) {
+        openModal(
+          t("modals.resetSetTitle"),
+          t("modals.resetSetBody"),
+          [
+            { label: t("common.cancel"), cls: "btn-light" },
+            {
+              label: t("modals.resetSetConfirm"),
+              cls: "btn-danger",
+              onClick: function () {
+                appState.learning = { answers: {}, checked: {}, hintOpen: {} };
+                appState.currentIdx = 0;
+                updateSetProgress(appState.activeSetKey, function (prog) {
+                  prog.learningAnswers = {};
+                  prog.learningChecked = {};
+                  prog.learningCorrect = {};
+                  return prog;
+                });
+                renderLearning();
+              }
+            }
+          ]
+        );
+        return;
+      }
+      if (target.closest("#learnPrevBtn")) {
+        if (appState.currentIdx > 0) {
+          appState.currentIdx--;
+          renderLearning();
+        }
+        return;
+      }
+      if (target.closest("#learnNextBtn")) {
+        const questions = getActiveQuestions();
+        const checkedCount = Object.keys(appState.learning.checked).length;
+        if (appState.currentIdx < questions.length - 1) {
+          appState.currentIdx++;
+          renderLearning();
+        } else {
+          openModal(
+            t("modals.learnDoneTitle"),
+            t("modals.learnDoneBody", { checked: checkedCount, total: questions.length }),
+            [
+              {
+                label: t("practice.backToDashboard"),
+                cls: "btn-outline",
+                onClick: function () {
+                  appState.view = "home";
+                  renderPracticeAll();
+                }
+              },
+              {
+                label: t("modals.startSetExam", { title: getSetTitle(appState.activeSetKey === "__custom__" ? "set1" : appState.activeSetKey) }),
+                cls: "btn-primary",
+                onClick: function () {
+                  const targetKey = appState.activeSetKey === "__custom__" ? "set1" : appState.activeSetKey;
+                  startExamSession(targetKey);
+                }
+              }
+            ]
+          );
+        }
+        return;
+      }
+
+      /* Exam Mode Actions */
+      const examOptBtn = target.closest("[data-exam-opt]");
+      if (examOptBtn) {
+        const questions = getQuestionBank()[appState.activeSetKey] || [];
+        const q = questions[appState.currentIdx];
+        if (q) selectExamOption(q, Number(examOptBtn.getAttribute("data-exam-opt")));
+        return;
+      }
+      if (target.closest("#flagQuestionBtn")) {
+        toggleExamFlag();
+        return;
+      }
+      if (target.closest("#examPrevBtn")) {
+        if (appState.currentIdx > 0) {
+          appState.currentIdx--;
+          saveActiveExamSnapshot();
+          renderExam();
+        }
+        return;
+      }
+      if (target.closest("#examNextBtn")) {
+        const questions = getQuestionBank()[appState.activeSetKey] || [];
+        if (appState.currentIdx < questions.length - 1) {
+          appState.currentIdx++;
+          saveActiveExamSnapshot();
+          renderExam();
+        }
+        return;
+      }
+      const gridBtn = target.closest("[data-grid-idx]");
+      if (gridBtn) {
+        appState.currentIdx = Number(gridBtn.getAttribute("data-grid-idx"));
+        saveActiveExamSnapshot();
+        renderExam();
+        return;
+      }
+      if (target.closest("#examSubmitBottomBtn") || target.closest("#examSubmitSideBtn")) {
+        promptSubmitExam();
+        return;
+      }
+
+      /* Report View Actions */
+      const rep = appState.lastReport;
+      if (!rep) return;
+      if (target.closest("#filterAllBtn")) {
+        rep.filterMode = "all";
+        renderReport();
+        return;
+      }
+      if (target.closest("#filterWrongBtn")) {
+        rep.filterMode = "wrong";
+        renderReport();
+        return;
+      }
+      if (target.closest("#drillWrongBtn")) {
+        const missed = rep.details.filter(function (d) { return !d.isCorrect; }).map(function (d) { return d.question; });
+        launchCustomDrill(t("practice.missedFromExamTitle", { count: missed.length }), missed);
+        return;
+      }
+      if (target.closest("#exportReportBtn")) {
+        exportStudyReport();
+        return;
+      }
+      if (target.closest("#retakeExamBtn")) {
+        startExamSession(rep.setKey);
+        return;
+      }
+      if (target.closest("#reportHomeBtn")) {
+        appState.view = "home";
+        renderPracticeAll();
+      }
     });
   }
 
@@ -2624,6 +3154,13 @@
     if (e.key === "Escape") {
       closeModal();
       setGuideSidebarOpen(false);
+      setThemePopoverOpen(false);
+      return;
+    }
+
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      focusGuideSearch();
       return;
     }
 
@@ -2631,11 +3168,7 @@
 
     if (activeSuite === "guide" && e.key === "/") {
       e.preventDefault();
-      const input = document.getElementById("sidebarSearchInput");
-      if (input) {
-        if (window.innerWidth < 1024) setGuideSidebarOpen(true);
-        input.focus();
-      }
+      focusGuideSearch();
       return;
     }
 
@@ -2699,9 +3232,7 @@
       }
     } else if (appState.view === "exam" && keyLower === "f") {
       e.preventDefault();
-      appState.exam.flagged[q.id] = !appState.exam.flagged[q.id];
-      saveActiveExamSnapshot();
-      renderExam();
+      toggleExamFlag();
     }
   }
 
@@ -2716,19 +3247,48 @@
     }
   }
 
+  function scheduleIdlePrefetch() {
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(prefetchQuestionBank, { timeout: 1500 });
+    } else {
+      setTimeout(prefetchQuestionBank, 1200);
+    }
+  }
+
   function initSuite() {
+    initLanguage();
     initTheme();
+    initSidebarCollapse();
     initGuideModule();
     initLabsModule();
+    initPracticeModule();
     renderCheatDrawer();
-    registerServiceWorker();
 
-    /* Suite navigation tabs */
+    const topSearchBtn = document.getElementById("topSearchTriggerBtn");
+    if (topSearchBtn) {
+      topSearchBtn.addEventListener("click", focusGuideSearch);
+    }
+
+    if (document.readyState === "complete") {
+      registerServiceWorker();
+    } else {
+      window.addEventListener("load", registerServiceWorker, { once: true });
+    }
+
+    /* Suite navigation tabs + speculative intent prefetch */
     document.querySelectorAll("[data-suite-tab]").forEach(function (tab) {
       tab.addEventListener("click", function () {
         setSuite(tab.getAttribute("data-suite-tab"));
       });
     });
+
+    const prefetchTargets = document.querySelectorAll('[data-suite-tab="practice"], [data-suite-nav="practice"], [data-drill-domain]');
+    prefetchTargets.forEach(function (el) {
+      el.addEventListener("pointerenter", prefetchQuestionBank, { once: true, passive: true });
+      el.addEventListener("focusin", prefetchQuestionBank, { once: true });
+      el.addEventListener("touchstart", prefetchQuestionBank, { once: true, passive: true });
+    });
+    scheduleIdlePrefetch();
 
     /* Cross-view CTA buttons */
     document.addEventListener("click", function (e) {

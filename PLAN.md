@@ -1,25 +1,28 @@
 # PLAN.md
 
 ## Goal
-Apply the approved `ui-ux-pro-max` **Developer Study Console (`Dark Mode OLED` + `IBM Plex Sans` / `JetBrains Mono`)** design system (`DESIGN.md`), default to dark mode when no preference is saved, replace UI emojis with crisp inline SVGs, prune unused CSS, and verify mobile responsiveness (`375px–1440px`) and WCAG contrast.
+Implement multi-language support (**English `en`** + **Tamil `ta` — தமிழ்**) across the CCAR-F v1.1 Study Suite (`window.CCARF_LOCALES`, `localStorage` persistence + `navigator.language` auto-detection, dynamic `<html lang>`, fallback safety, `{{var}}` interpolation, `"Language / மொழி"` switcher inside `#themePickerPopover` and quick pill toggle in `.topbar-right`, plus Tamil typography protection via `Noto Sans Tamil`).
 
 ## Edge Cases
-- `file://` direct open vs. `http://localhost:8080` / GitHub Pages subpath (`sw.js` Service Worker registration & relative `./` paths).
-- Default dark mode when `localStorage` `ccarf_theme_preference` is unset, while preserving light/dark toggle persistence.
-- Preserving all `116` HTML `id`s, `94` JS `getElementById` hooks, and `17` `data-*` attributes across Guide, Visual Labs, and Practice Engine.
-- `window.CCARF_QUESTION_BANK` backward compatibility across `set1`–`set6`.
+- Static `file://` & GitHub Pages compatibility: zero `fetch()` CORS errors by loading `locales/en.js` and `locales/ta.js` cleanly via `<script defer>` before `script.js`.
+- Graceful fallback to `en` when any translation key is missing in `ta`, preventing raw keys from ever displaying.
+- Anti-FOUC `<head>` script sets initial `<html lang="en|ta">` from `ccarf_lang_preference` or `navigator.language` before first paint.
+- Preserve all code snippets, CLI flags, technical IDs, the `360` English certification questions (`questions-data.js`), and Master Guide technical prose intact while translating all App Shell & UI Chrome.
+- Tamil script typography protection (`Noto Sans Tamil`, `line-height: 1.72` on `[lang="ta"]`, `white-space: normal`, `44px` mobile touch targets).
 
 ## Blast Radius (Allowed Files)
-- [x] `DESIGN.md` *(new: approved tokens & top 5 UX rules, <=50 lines)*
-- [x] `index.html` *(IBM Plex Sans font link, dark theme-color meta, `data-theme="dark"` default, inline SVG icons replacing UI emojis)*
-- [x] `style.css` *(DESIGN.md CSS variables at top, dark-first `:root` + crisp `[data-theme="light"]`, responsive & touch-target polish, remove unused CSS)*
-- [x] `script.js` *(default `"dark"` when no saved theme, inline SVG icons in dynamic lab/guide UI, removed dead `getSystemTheme`)*
-- [x] `sw.js` *(bump `CACHE_NAME` to `"ccarf-suite-v3"`)*
-- [x] `HANDOFF.md` *(update after final verification)*
+- [x] `PLAN.md` *(updated blast radius & steps)*
+- [x] `locales/en.js` *(English locale bundle registering `window.CCARF_LOCALES.en`)*
+- [x] `locales/ta.js` *(Tamil `தமிழ்` locale bundle registering `window.CCARF_LOCALES.ta`)*
+- [x] `index.html` *(`<head>` lang FOUC script, `Noto Sans Tamil` font link, deferred locale scripts, `data-i18n*` hooks, Language switchers in `#themePickerPopover` & `.topbar-right`)*
+- [x] `style.css` *(`--font-body` `"Noto Sans Tamil"`, `.topbar-lang-group`, `.settings-lang-*`, `[lang="ta"]` line-height & button wrapping rules)*
+- [x] `script.js` *(zero-dependency `t(key, vars)` engine, `initLanguage()`/`applyLanguage()`, full dynamic UI localization across Guide chrome, Cheat-Sheet, Practice Dashboard, Learning Mode, Exam Mode, Report, and Modals)*
+- [x] `sw.js` *(added `./locales/en.js` & `./locales/ta.js` to `ASSETS`, bumped `CACHE_NAME` to `"ccarf-suite-v7"`)*
+- [x] `HANDOFF.md` *(updated after final verification)*
 
 ## Steps
-- [x] Read `LESSONS.md`, inspect DOM IDs/hooks, query `ui-ux-pro-max` for Top 2 Design Directions, and obtain approval.
-- [x] Create `DESIGN.md` (max 50 lines) and update `PLAN.md` Blast Radius.
-- [x] Update `style.css` tokens, `index.html` fonts/icons, `script.js` dark default/SVGs, and `sw.js` cache version.
-- [x] Run `ui-ux-pro-max` UX audit, prune dead CSS, verify `375px–1440px` responsiveness + WCAG contrast + `node --check`.
-- [x] Review `git diff` and update `HANDOFF.md`.
+- [x] Audit repository stack, Settings UI, and UI strings; draft plan and obtain approval.
+- [x] Create `locales/en.js` and `locales/ta.js` (`238` keys each, `14` cheat-sheet mnemonics).
+- [x] Wire i18n hooks, language switchers, anti-FOUC `<html lang>`, and Tamil typography in `index.html`, `style.css`, `script.js`, and `sw.js`.
+- [x] Verify syntax (`node --check`), 100% key/placeholder parity across `en` & `ta`, headless Chrome live switching + fallback + reload persistence + `0` overflow across `1440×900` & `375×812`.
+- [x] Update `HANDOFF.md` and `walkthrough.md`.
